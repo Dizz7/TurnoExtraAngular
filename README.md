@@ -209,7 +209,7 @@ npm run build -- --base-href /TurnoExtraAngular/
 
 ## Pruebas
 
-La suite utiliza **Jasmine y Karma** e incluye **69 pruebas**:
+La suite utiliza **Jasmine y Karma** e incluye **100 pruebas** (validación de Semana 7):
 
 | Área | Pruebas |
 | --- | ---: |
@@ -227,7 +227,10 @@ La suite utiliza **Jasmine y Karma** e incluye **69 pruebas**:
 | Retroalimentación de formularios | 6 |
 | Menú desplegable | 4 |
 | Búsqueda, comunicación y enlaces internos | 7 |
-| **Total** | **69** |
+| Estadísticas desde JSON local | 9 |
+| Agenda desde JSON remoto | 11 |
+| Conversión mediante API externa | 11 |
+| **Total** | **100** |
 
 Se comprueban, entre otros casos, las validaciones del registro, el acceso a los 12 juegos mediante sus rutas, la actualización al cambiar de identificador, los juegos inexistentes, los productos agotados y la conservación del contador al volver al catálogo.
 
@@ -365,9 +368,9 @@ Las mejoras locales de esta entrega estarán disponibles en el sitio una vez sub
 
 ## Alcance y estado
 
-**Experiencia 2 — Semana 6: tarjetas 3 a 9 completadas; entrega sumativa en preparación.**
+**Semana 7 — consumo de JSON local, JSON remoto y API externa implementado.**
 
-La aplicación es una demostración frontend con cuentas locales y dos roles. No tiene backend, base de datos remota, correo real ni pasarela de pago. Compodoc genera la documentación con los comentarios JSDoc incorporados y su revisión está completada. La validación final de pruebas y compilación está completada. Quedan el cierre de README/GitHub/Trello (tarjeta 10), el video (tarjeta 11) y la entrega final (tarjeta 12).
+La aplicación es una demostración frontend con cuentas locales y dos roles. No tiene backend propio, base de datos remota, correo real ni pasarela de pago. Consulta estadísticas ficticias locales, eventos ficticios remotos y una API externa de divisas. La tarjeta 5 revisa pruebas y documentación; siguen el cierre de Git/Trello/entrega y la preparación opcional de JSON Server para Semana 8. Los resultados de Semana 6 se conservan como antecedentes históricos.
 
 Las tareas del proyecto se organizan mediante Trello y el control de versiones se realiza con Git y GitHub.
 
@@ -375,28 +378,28 @@ Las tareas del proyecto se organizan mediante Trello y el control de versiones s
 
 **Daniel Alarcón**\
 Duoc UC — Desarrollo Full Stack II (DSY2202)\
-Experiencia 2 — Semana 6\
+Semanas 6 y 7\
 2026
 
 ## Semana 7 — Consumo de JSON y APIs
 
-La tarjeta 1 prepara datos propios y configuración HTTP sobre el proyecto existente. La tarjeta 2 incorpora el servicio y panel de estadísticas; la tarjeta 3 incorpora la agenda pública con consulta remota.
+Se conservan las funcionalidades anteriores y se incorporan tres fuentes HTTP: estadísticas locales, agenda remota y divisas externas.
 
 | Archivo | Modelo | Uso previsto |
 | --- | --- | --- |
 | `public/assets/data/estadisticas.json` | `Estadisticas`, `VentaCategoria` | Panel administrativo con resumen ficticio de noviembre de 2026 |
 | `public/assets/data/eventos.json` | `AgendaEventos`, `Evento` | Agenda pública de actividades ficticias, para publicar en GitHub Pages |
 
-Ambos archivos están identificados con `esDemostracion: true`. Las estadísticas no representan las compras ni las cuentas del navegador. Los importes se expresan en CLP y los totales de ingresos y unidades se podrán calcular desde `ventasPorCategoria`. Los eventos usan identificadores únicos, fechas con zona horaria explícita e imágenes existentes; no son convocatorias reales.
+Ambos archivos están identificados con `esDemostracion: true`. Las estadísticas no representan las compras ni las cuentas del navegador. Los importes se expresan en CLP y los totales de ingresos y unidades se calculan desde `ventasPorCategoria`. Los eventos usan identificadores únicos, fechas con zona horaria explícita e imágenes existentes; no son convocatorias reales.
 
-`app.config.ts` configura explícitamente `provideHttpClient()`. `src/app/data/rutas-json.ts` centraliza las rutas relativas, sin barra inicial, para respetar el `<base href>` del despliegue:
+`app.config.ts` configura explícitamente `provideHttpClient()`. `src/app/data/rutas-json.ts` define la ruta relativa de estadísticas (sin barra inicial, respetando el `<base href>`) y la URL absoluta de eventos:
 
-- Desarrollo: `http://localhost:4200/assets/data/estadisticas.json` y `http://localhost:4200/assets/data/eventos.json`.
+- Desarrollo: estadísticas desde `http://localhost:4200/assets/data/estadisticas.json`; eventos desde GitHub Pages. La copia local de eventos es el archivo que se publica, no una alternativa automática.
 - Publicación prevista: `https://dizz7.github.io/TurnoExtraAngular/assets/data/estadisticas.json` y `https://dizz7.github.io/TurnoExtraAngular/assets/data/eventos.json`.
 
-El JSON de eventos ya está publicado y su URL se comprobó el 1 de diciembre de 2026. La tarjeta 3 conecta la agenda a esa URL absoluta. Los cambios posteriores de los archivos requieren un nuevo despliegue. Las imágenes de eventos se resuelven respecto a la aplicación. Los archivos de `public/` son públicos aunque la futura vista de estadísticas esté restringida por rol: contienen únicamente datos ficticios, nunca cuentas ni contraseñas.
+El JSON de eventos ya está publicado y su URL se comprobó el 1 de diciembre de 2026. La tarjeta 3 conecta la agenda a esa URL absoluta. Los cambios posteriores de los archivos requieren un nuevo despliegue. Las imágenes de eventos se resuelven respecto a la aplicación. Los archivos de `public/` son públicos aunque la vista de estadísticas esté restringida por rol: contienen únicamente datos ficticios, nunca cuentas ni contraseñas.
 
-Estos JSON estáticos se consultarán mediante GET; modificar una copia en memoria no escribe en el archivo. JSON Server y la persistencia mediante operaciones HTTP corresponden a la preparación de Semana 8. La configuración sigue la [documentación de HttpClient de Angular](https://angular.dev/guide/http/setup).
+Estos JSON estáticos se consultan mediante GET; modificar una copia en memoria no escribe en el archivo. JSON Server y la persistencia mediante operaciones HTTP corresponden a la preparación de Semana 8. La configuración sigue la [documentación de HttpClient de Angular](https://angular.dev/guide/http/setup).
 
 ### Semana 7 — Tarjeta 2: panel administrativo
 
@@ -448,3 +451,40 @@ La publicación y comprobación desde GitHub Pages se realizan después del comm
 Consulta real verificada desde la aplicación local: Wingspan (54.990 CLP) mostró
 US$53,13 con tasa 1.034,97 CLP/USD del 1 de diciembre de 2026 y enlace a la fuente.
 Estos valores son evidencia de esa consulta, no constantes de la aplicación.
+
+### Semana 7 — Tarjeta 5: pruebas y documentación
+
+La suite incluye 100 casos: 69 anteriores y 31 dedicados a los tres consumos HTTP.
+Las pruebas utilizan `HttpTestingController`: no dependen de Internet ni de cotizaciones
+cambiantes y verifican que no queden solicitudes pendientes.
+
+| Fuente | Evidencia automatizada |
+| --- | --- |
+| Estadísticas locales (9 casos) | GET, carga, totales, vacío, error HTTP y reintento, categorías desconocidas/repetidas, importes inválidos, pérdida de conexión, cancelación y solicitudes duplicadas |
+| Eventos remotos (11 casos) | URL externa, presentación, ruta pública, vacío, reintento, campos inválidos, duplicados, imágenes permitidas, pérdida de conexión y cancelación |
+| Divisas externas (11 casos) | Consulta bajo demanda, conversión y cambio de precio, fecha, formato inválido, reintento, espera máxima de 10 segundos, pérdida de conexión y cancelación |
+
+Las recargas fallidas retiran los resultados anteriores para no mostrarlos como vigentes.
+JSDoc documenta las fuentes, modelos, estados y cancelación; no se utiliza `@usageNotes`.
+Compodoc se genera con la misma configuración y sin nuevas exclusiones.
+
+Comandos de verificación:
+
+```bash
+npm test -- --watch=false --browsers=ChromeHeadless
+npm run build
+npm run docs:build
+npm run docs:serve
+```
+
+La documentación se abre en http://127.0.0.1:8080. El conteo de pruebas no representa
+un porcentaje de cobertura. Las verificaciones reales de red de las tarjetas 3 y 4
+complementan los tests simulados; se debe comprobar el sitio publicado tras desplegar.
+
+Resultado del 1 de diciembre de 2026: **100/100 pruebas aprobadas** en Chrome integrado
+con Jasmine/Karma; pruebas, compilación y generación de documentación finalizaron
+con código 0. Se mantiene el aviso de Jasmine/ESM y el presupuesto de advertencia
+(775,12 kB iniciales frente a 500 kB); no se alteraron límites ni se ocultaron avisos.
+Se revisaron 50 páginas de Compodoc y 1.299 referencias locales, sin archivos ni
+anclas ausentes. Los componentes, servicios y modelo de divisas revisados de Semana 7
+figuran con 100 % de documentación en Compodoc; esto mide comentarios, no cobertura funcional.

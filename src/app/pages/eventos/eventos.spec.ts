@@ -33,4 +33,28 @@ describe('Agenda remota de eventos', () => {
   it('rechaza imágenes externas o rutas ajenas al catálogo', () => { const f = crear(); http.expectOne(RUTAS_JSON.eventos).flush({...agenda,eventos:[{...evento,imagen:'https://otro.example/imagen.png'}]}); f.detectChanges(); expect(f.componentInstance.agenda()).toBeNull(); expect(f.componentInstance.error()).not.toBe(''); });
   it('evita peticiones simultáneas y cancela al salir', () => { const f = crear(); f.componentInstance.cargar(); const req=http.expectOne(RUTAS_JSON.eventos); f.destroy(); expect(req.cancelled).toBeTrue(); });
   it('permite abrir la ruta sin iniciar sesión', async () => { const h=await RouterTestingHarness.create(); const c=await h.navigateByUrl('/eventos',Eventos); http.expectOne(RUTAS_JSON.eventos).flush(agenda); h.detectChanges(); expect(c.agenda()?.eventos.length).toBe(1); });
+  for (const datos of [
+    { ...agenda, eventos: [{ ...evento, fecha: '2026-12-19T11:00:00' }] },
+    { ...agenda, eventos: [{ ...evento, titulo: '  ' }] },
+    { ...agenda, eventos: [{ ...evento, gratuito: 'sí' }] }
+  ]) {
+    it('rechaza campos de evento inválidos: ' + JSON.stringify(datos), () => {
+      const f = crear();
+      http.expectOne(RUTAS_JSON.eventos).flush(datos);
+      f.detectChanges();
+      expect(f.componentInstance.agenda()).toBeNull();
+      expect(f.componentInstance.cargando()).toBeFalse();
+      expect(f.nativeElement.querySelector('[role="alert"]')).not.toBeNull();
+    });
+  }
+  it('retira la agenda anterior tras una recarga sin conexión', () => {
+    const f = crear();
+    http.expectOne(RUTAS_JSON.eventos).flush(agenda);
+    f.componentInstance.cargar();
+    http.expectOne(RUTAS_JSON.eventos).error(new ProgressEvent('error'));
+    f.detectChanges();
+    expect(f.nativeElement.querySelector('article')).toBeNull();
+    expect(f.componentInstance.cargando()).toBeFalse();
+    expect(f.nativeElement.querySelector('button').disabled).toBeFalse();
+  });
 });

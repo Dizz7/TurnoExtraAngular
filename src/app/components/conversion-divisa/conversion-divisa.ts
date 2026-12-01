@@ -12,11 +12,17 @@ import { CotizacionDolar } from '../../models/divisa';
 export class ConversionDivisa {
   /** Precio vigente del juego, siempre en CLP. */
   @Input({ required: true }) precio = 0;
+  /** Última respuesta válida; se limpia al volver a consultar. */
   readonly cotizacion = signal<CotizacionDolar | null>(null);
+  /** Indica una petición pendiente e impide consultas simultáneas. */
   readonly cargando = signal(false);
+  /** Activa el mensaje recuperable y el botón de reintento. */
   readonly error = signal(false);
+  /** Adaptador de la API externa. */
   private readonly servicio = inject(DivisasService);
+  /** Cancela la suscripción al abandonar la vista. */
   private readonly destroyRef = inject(DestroyRef);
+  /** Enlace de atribución requerido por el proveedor. */
   readonly fuente = this.servicio.fuente;
 
   /** Consulta bajo demanda; permite reintentar y cancela al abandonar el detalle. */

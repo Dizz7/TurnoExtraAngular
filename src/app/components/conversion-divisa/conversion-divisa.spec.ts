@@ -74,4 +74,37 @@ describe('Conversión informativa de divisas', () => {
     f.destroy();
     expect(peticion.cancelled).toBeTrue();
   });
+  it('cancela al superar diez segundos y permite reintentar', () => {
+    jasmine.clock().install();
+    try {
+      const f = crear();
+      const http = TestBed.inject(HttpTestingController);
+      f.componentInstance.consultar();
+      const peticion = http.expectOne(url);
+      jasmine.clock().tick(10001);
+      f.detectChanges();
+      expect(peticion.cancelled).toBeTrue();
+      expect(f.componentInstance.cargando()).toBeFalse();
+      expect(f.nativeElement.textContent).toContain('Reintentar conversión');
+      f.componentInstance.consultar();
+      http.expectOne(url).flush(respuesta);
+      expect(f.componentInstance.error()).toBeFalse();
+      f.destroy();
+    } finally {
+      jasmine.clock().uninstall();
+    }
+  });
+  it('no conserva una cotización anterior cuando falla la actualización por conexión', () => {
+    const f = crear();
+    const http = TestBed.inject(HttpTestingController);
+    f.componentInstance.consultar();
+    http.expectOne(url).flush(respuesta);
+    f.componentInstance.consultar();
+    http.expectOne(url).error(new ProgressEvent('error'));
+    f.detectChanges();
+    expect(f.componentInstance.cotizacion()).toBeNull();
+    expect(f.componentInstance.cargando()).toBeFalse();
+    expect(f.nativeElement.textContent).not.toContain('Aproximadamente');
+    expect(f.nativeElement.querySelector('button').disabled).toBeFalse();
+  });
 });

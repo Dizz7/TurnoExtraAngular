@@ -50,4 +50,29 @@ describe('Panel de estadísticas HTTP', () => {
     const req = http.expectOne(RUTAS_JSON.estadisticas);
     f.destroy(); expect(req.cancelled).toBeTrue();
   });
+  for (const datos of [
+    { ...resumen, pedidos: -1 },
+    { ...resumen, ventasPorCategoria: [resumen.ventasPorCategoria[0], resumen.ventasPorCategoria[0]] },
+    { ...resumen, ventasPorCategoria: [{ categoria: 'estrategia', unidades: 1, ingresos: -100 }] }
+  ]) {
+    it('rechaza totales inválidos o categorías repetidas: ' + JSON.stringify(datos), () => {
+      const f = crear();
+      http.expectOne(RUTAS_JSON.estadisticas).flush(datos);
+      f.detectChanges();
+      expect(f.componentInstance.datos()).toBeNull();
+      expect(f.componentInstance.cargando()).toBeFalse();
+      expect(f.nativeElement.querySelector('[role="alert"]')).not.toBeNull();
+    });
+  }
+  it('retira los resultados previos cuando una recarga falla por conexión', () => {
+    const f = crear();
+    http.expectOne(RUTAS_JSON.estadisticas).flush(resumen);
+    f.componentInstance.cargar();
+    http.expectOne(RUTAS_JSON.estadisticas).error(new ProgressEvent('error'));
+    f.detectChanges();
+    expect(f.componentInstance.ingresos()).toBe(0);
+    expect(f.componentInstance.unidades()).toBe(0);
+    expect(f.nativeElement.querySelector('table')).toBeNull();
+    expect(f.nativeElement.querySelector('button').disabled).toBeFalse();
+  });
 });
