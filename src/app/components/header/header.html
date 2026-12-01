@@ -40,6 +40,8 @@
           </a>
         </li>
 
+        <li class="nav-item"><a class="nav-link" routerLink="/eventos" routerLinkActive="active" ariaCurrentWhenActive="page" (click)="cerrarMenus()">Eventos</a></li>
+
         <li
           class="nav-item category-disclosure"
           (keydown.escape)="cerrarCategorias($event, botonCategorias)"

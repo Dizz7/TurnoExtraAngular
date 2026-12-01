@@ -380,7 +380,7 @@ Experiencia 2 — Semana 6\
 
 ## Semana 7 — Consumo de JSON y APIs
 
-La tarjeta 1 prepara datos propios y configuración HTTP sobre el proyecto existente. La tarjeta 2 incorpora el servicio y panel de estadísticas; los eventos siguen pendientes de la tarjeta 3.
+La tarjeta 1 prepara datos propios y configuración HTTP sobre el proyecto existente. La tarjeta 2 incorpora el servicio y panel de estadísticas; la tarjeta 3 incorpora la agenda pública con consulta remota.
 
 | Archivo | Modelo | Uso previsto |
 | --- | --- | --- |
@@ -394,7 +394,7 @@ Ambos archivos están identificados con `esDemostracion: true`. Las estadística
 - Desarrollo: `http://localhost:4200/assets/data/estadisticas.json` y `http://localhost:4200/assets/data/eventos.json`.
 - Publicación prevista: `https://dizz7.github.io/TurnoExtraAngular/assets/data/estadisticas.json` y `https://dizz7.github.io/TurnoExtraAngular/assets/data/eventos.json`.
 
-Las URLs públicas solo estarán disponibles después de publicar estos cambios. La fuente remota de eventos se conectará en la tarjeta 3. Las imágenes de eventos se resuelven respecto a la aplicación. Los archivos de `public/` son públicos aunque la futura vista de estadísticas esté restringida por rol: contienen únicamente datos ficticios, nunca cuentas ni contraseñas.
+El JSON de eventos ya está publicado y su URL se comprobó el 1 de diciembre de 2026. La tarjeta 3 conecta la agenda a esa URL absoluta. Los cambios posteriores de los archivos requieren un nuevo despliegue. Las imágenes de eventos se resuelven respecto a la aplicación. Los archivos de `public/` son públicos aunque la futura vista de estadísticas esté restringida por rol: contienen únicamente datos ficticios, nunca cuentas ni contraseñas.
 
 Estos JSON estáticos se consultarán mediante GET; modificar una copia en memoria no escribe en el archivo. JSON Server y la persistencia mediante operaciones HTTP corresponden a la preparación de Semana 8. La configuración sigue la [documentación de HttpClient de Angular](https://angular.dev/guide/http/setup).
 
@@ -407,3 +407,13 @@ Incluye estados de carga, error con reintento y ausencia de estadísticas. El se
 Verificación del 1 de diciembre de 2026: 74/74 pruebas Jasmine/Karma aprobadas en Chrome integrado (cinco nuevas para HTTP, carga, totales, vacío, reintento, formato y cancelación). Compilación de producción y generación de Compodoc correctas. Continúa la advertencia de tamaño: paquete inicial de 763,98 kB frente al aviso de 500 kB. Panel revisado en navegador de escritorio y anchos de 390 y 768 px, sin desbordamiento horizontal de la página; acceso administrador y rechazo de cliente comprobados.
 
 Para verlo: ejecutar `npm start`, ingresar con `admin@turnoextra.demo` / `Admin123` (si no se modificó la cuenta demo) y abrir Administrar. El JSON actual produce ingresos simulados de 1.740.000 CLP, 70 unidades, 38 pedidos y 31 clientes.
+
+### Semana 7 — Tarjeta 3: eventos y novedades remotos
+
+La ruta pública `/eventos`, enlazada desde el menú, consulta mediante `EventosService` la URL absoluta `https://dizz7.github.io/TurnoExtraAngular/assets/data/eventos.json`. Se comprobó respuesta HTTP 200 con JSON válido y permiso CORS, y la aplicación local cargó las tres actividades desde esa fuente. El archivo publicado y el archivo local coincidían durante esta revisión.
+
+La agenda incluye carga, ausencia de eventos, error recuperable y reintento. No sustituye una falla remota por una copia local. Valida campos, tipos de actividad, identificadores únicos, fechas con zona horaria y rutas de imágenes del catálogo. Las fechas se muestran en español con zona America/Santiago. La vista informa que todos los eventos son ficticios y no admite inscripciones reales. Las imágenes se sirven desde la aplicación y respetan su base href.
+
+Verificación: 81/81 pruebas Jasmine/Karma aprobadas en Chrome integrado, incluidas siete nuevas pruebas HTTP, presentación, ruta pública, reintento, datos vacíos, formato y cancelación. Compilación de producción correcta con advertencia de paquete inicial de 769,17 kB. Revisión visual en escritorio y anchos de 390 y 768 px, sin desbordamiento horizontal de la página.
+
+Pendiente tras subir el commit: verificar la nueva pantalla en `https://dizz7.github.io/TurnoExtraAngular/eventos`. El JSON remoto ya está publicado, pero la implementación local de la pantalla requiere su propio despliegue. Para actualizar la agenda, editar `public/assets/data/eventos.json`, hacer commit y publicar; GitHub Pages puede mantener temporalmente la versión anterior en caché. No se modifica el JSON remoto mediante POST, PUT o DELETE.

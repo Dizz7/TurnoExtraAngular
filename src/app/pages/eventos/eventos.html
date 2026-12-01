@@ -1,0 +1,36 @@
+<section class="eventos" aria-labelledby="titulo-eventos" [attr.aria-busy]="cargando()">
+  <p class="eyebrow">MÁS JUEGOS, MÁS ENCUENTROS</p>
+  <h1 id="titulo-eventos">Eventos y novedades</h1>
+  <p>Ideas para compartir nuestra afición por los juegos de mesa.</p>
+  <p class="aviso">Agenda ficticia de demostración. Estas actividades no admiten inscripciones reales.</p>
+  <p class="fuente"><a [href]="fuente" target="_blank" rel="noopener noreferrer">Consultar fuente JSON en GitHub Pages</a></p>
+  @if (cargando()) {
+    <p role="status">Cargando eventos…</p>
+  } @else if (error()) {
+    <p role="alert">{{ error() }}</p>
+    <button class="btn-secondary" type="button" (click)="cargar()">Reintentar</button>
+  } @else if (agenda(); as datos) {
+    <p class="actualizado">Actualizado: {{ datos.actualizado }} · Horarios de Santiago de Chile</p>
+    @if (datos.eventos.length === 0) {
+      <p role="status">No hay eventos publicados por ahora.</p>
+    } @else {
+      <div class="row g-4">
+        @for (evento of datos.eventos; track evento.id) {
+          <div class="col-12 col-md-6 col-lg-4">
+            <article class="evento">
+              <img [src]="evento.imagen" alt="" loading="lazy" />
+              <div class="contenido">
+                <span class="tipo">{{ evento.tipo }}</span>
+                <h2>{{ evento.titulo }}</h2>
+                <p>{{ evento.descripcion }}</p>
+                <p><time [attr.datetime]="evento.fecha">{{ fecha(evento.fecha) }}</time></p>
+                <p>{{ evento.lugar }}</p>
+                <span class="entrada">{{ evento.gratuito ? 'Entrada gratuita' : 'Actividad de pago' }} · Simulación</span>
+              </div>
+            </article>
+          </div>
+        }
+      </div>
+    }
+  }
+</section>

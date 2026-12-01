@@ -1,3 +1,4 @@
+import { Eventos } from './pages/eventos/eventos';
 import { Login } from './pages/login/login';
 import { Recuperar } from './pages/recuperar/recuperar';
 import { Perfil } from './pages/perfil/perfil';
@@ -17,6 +18,7 @@ import { Registro } from './pages/registro/registro';
 /** Rutas públicas y protegidas. Perfil y pago requieren sesión; administración requiere además el rol administrador. Las rutas desconocidas vuelven al inicio. */
 export const routes: Routes = [
   { path: '', component: Inicio },
+  { path: 'eventos', component: Eventos },
 
   { path: 'estrategia', component: Categoria, data: { categoria: 'estrategia' } },
   { path: 'familiares', component: Categoria, data: { categoria: 'familiares' } },

@@ -18,7 +18,7 @@ export interface Evento {
   gratuito: boolean;
 }
 
-/** Archivo propio de eventos que se publicará en GitHub Pages en la tarjeta 3. */
+/** Archivo propio de eventos publicado en GitHub Pages y consultado por la agenda. */
 export interface AgendaEventos {
   /** Identifica el carácter ficticio de todos los eventos de esta agenda. */
   esDemostracion: true;
