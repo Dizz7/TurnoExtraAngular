@@ -3,8 +3,8 @@
 Proyecto académico desarrollado para la asignatura **Desarrollo Full Stack II (DSY2202)** de Duoc UC.
 
 **Estudiante:** Daniel Alarcón\
-**Experiencia:** 2\
-**Semana:** 6\
+**Experiencia:** 3 — Consumo de JSON y APIs\
+**Semana:** 7\
 **Framework:** Angular 22
 
 ## Descripción
@@ -13,14 +13,18 @@ Proyecto académico desarrollado para la asignatura **Desarrollo Full Stack II (
 
 El proyecto nació en la Experiencia 1 con HTML5, CSS3, Bootstrap y JavaScript. Durante la Experiencia 2 se migró a Angular, organizando la interfaz mediante componentes reutilizables, modelos TypeScript y navegación con Angular Router.
 
-Esta entrega incorpora formularios reactivos, separación de modelos y datos, estilos encapsulados por componente, una página de detalle dinámica y un servicio compartido para el carrito de demostración. Se mantiene el diseño pastel, las animaciones y la adaptación a dispositivos móviles.
+La entrega de Semana 7 incorpora consumo HTTP mediante servicios Angular: estadísticas desde un JSON local, una agenda de eventos desde un JSON remoto en GitHub Pages y conversión informativa de CLP a USD con la API de indicadores.cl. Incluye estados de carga, errores recuperables, validación de respuestas y pruebas HTTP. Se conservan los formularios reactivos, las cuentas y roles, el carrito, el pago simulado y el diseño responsive de las semanas anteriores.
+
+**Estado actual:** tarjetas 1 a 6 completadas. Última validación: 100/100 pruebas aprobadas, compilación correcta y Compodoc actualizado. La tarjeta 7 prepara JSON Server para Semana 8 y todavía no está implementada.
 
 ## Tecnologías y herramientas
 
 - Angular 22 y Angular Router.
 - TypeScript 6, HTML5 y CSS3.
 - Bootstrap 5.3.
-- Reactive Forms, Signals y RxJS.
+- Reactive Forms, Signals, HttpClient y RxJS.
+- JSON local, JSON remoto y API REST externa de indicadores.cl.
+- JSDoc y Compodoc 2.0.0 para documentación técnica.
 - Jasmine, Karma y utilidades de pruebas de Angular.
 - Node.js 24 y npm.
 - Git, GitHub, GitHub Actions y GitHub Pages.
@@ -39,14 +43,15 @@ Angular Router permite cambiar de página sin recargar la aplicación completa.
 | `/familiares` | Juegos familiares |
 | `/creatividad` | Juegos de creatividad |
 | `/fiesta` | Juegos de fiesta |
-| `/juegos/:id` | Detalle dinámico de un juego |
+| `/juegos/:id` | Detalle dinámico y conversión informativa CLP → USD |
+| `/eventos` | Agenda pública de actividades ficticias desde JSON remoto |
 | `/registro` | Registro de cuentas cliente |
 | `/login` | Inicio de sesión |
 | `/recuperar` | Recuperación local simulada |
 | `/perfil` | Edición de perfil; requiere sesión |
 | `/carrito` | Productos, cantidades y total |
 | `/pago` | Compra simulada; requiere sesión |
-| `/admin` | Gestión de stock; exclusivo de administradores |
+| `/admin` | Gestión de stock y estadísticas ficticias desde JSON local; exclusivo de administradores |
 | `/sin-acceso` | Mensaje de acceso restringido |
 
 Por ejemplo, `/juegos/wingspan` y `/juegos/kurruf` utilizan el mismo componente y muestran información distinta según el identificador de la URL. Un identificador de juego desconocido muestra **«Juego no encontrado»** con un enlace al inicio. Las demás rutas desconocidas redirigen al inicio.
@@ -64,6 +69,7 @@ La página de detalle presenta:
 - Precio actual, precio anterior y porcentaje de descuento cuando existe una oferta.
 - Disponibilidad y botón desactivado si no hay stock.
 - Contador del carrito y último juego agregado.
+- Consulta opcional de referencia en USD, con fecha y fuente; la compra se mantiene en CLP.
 - Enlace para volver a la categoría correspondiente.
 
 El componente observa los parámetros de la ruta y utiliza una señal para actualizar la vista al cambiar de juego, incluso cuando Angular reutiliza la misma instancia.
@@ -80,6 +86,9 @@ El componente observa los parámetros de la ruta y utiliza una señal para actua
 | `PrecioJuego` | Formato de precios y cálculo de descuentos compartidos por tarjeta y detalle |
 | `DetalleJuego` | Una página reutilizable para todos los juegos |
 | `Registro` | Formulario reactivo y mensajes de validación |
+| `PanelEstadisticas` | Resumen administrativo desde JSON local |
+| `Eventos` | Agenda pública desde JSON remoto |
+| `ConversionDivisa` | Referencia en USD mediante API externa, con carga y reintento |
 
 ### Comunicación y estado compartido
 
@@ -122,7 +131,7 @@ La recuperación muestra un código local válido por 10 minutos, de un solo uso
 
 Inventario, carrito y comprobante duran durante la navegación y se reinician al recargar. El pago no solicita datos bancarios ni integra una pasarela.
 
-### Recorrido de la tarjeta 3
+### Recorrido de cuentas y compra — Semana 6
 
 1. Registrar una cuenta ficticia e iniciar sesión con ella.
 2. Editar el perfil y comprobar errores por correo o usuario duplicado.
@@ -131,7 +140,7 @@ Inventario, carrito y comprobante duran durante la navegación y se reinician al
 5. Cerrar sesión y entrar como administrador; cambiar stock y revisar disponibilidad.
 6. Generar el código de recuperación, copiarlo y guardar una nueva contraseña válida; comprobar el acceso.
 
-### Validación de formularios — tarjeta 4
+### Validación de formularios — Semana 6
 
 Registro, login, recuperación, perfil, stock y pago usan Reactive Forms. Registro y recuperación comparten las cuatro reglas de contraseña: mínimo 6, máximo 18, mayúscula y número. La confirmación se valida a nivel del grupo. Nombre y usuario rechazan texto compuesto solo por espacios; dirección sigue siendo opcional.
 
@@ -153,19 +162,19 @@ Los estilos específicos se encuentran en el CSS de cada componente. `src/styles
 
 Las hojas `app/styles/page.css` y `card-reveal.css` se reutilizan mediante `styleUrls` y Angular las encapsula para cada componente. `cuenta.css` se comparte de forma encapsulada entre las pantallas nuevas. `legacy.css` conserva estilos históricos y no se carga en la aplicación.
 
-Se mantiene Bootstrap para la cuadrícula y la navegación responsive. En Semana 5 se revisaron las pantallas existentes en anchos de 390, 768 y 1280 píxeles, y la página de detalle en móvil y escritorio. Incluir las nuevas pantallas de cuenta y compra en la revisión final de tres tamaños de Semana 6.
+Se mantiene Bootstrap para la cuadrícula y la navegación responsive. En Semana 5 se revisaron las pantallas existentes en anchos de 390, 768 y 1280 píxeles, y la página de detalle en móvil y escritorio. En Semana 7 se revisaron el panel administrativo y los eventos en escritorio y anchos de 390 y 768 píxeles, sin desbordamiento horizontal; la conversión se comprobó con datos reales desde el navegador.
 
-## Avances de esta entrega
+## Avances de Semana 7
 
-- [x] Separar interfaces de modelos y datos del catálogo.
-- [x] Generar las categorías de inicio a partir de los datos existentes.
-- [x] Implementar el formulario de registro con Reactive Forms.
-- [x] Distribuir el CSS entre componentes conservando los estilos compartidos.
-- [x] Crear una ruta parametrizada para el detalle de cada juego.
-- [x] Reutilizar la presentación de precios y descuentos.
-- [x] Compartir el carrito de demostración entre catálogo y detalle.
-- [x] Añadir pruebas de navegación, precios, disponibilidad y estado compartido.
-- [x] Comprobar la compilación de producción y el diseño responsive.
+- [x] Preparar modelos TypeScript y archivos JSON propios.
+- [x] Configurar HttpClient y servicios de consulta.
+- [x] Incorporar estadísticas desde JSON local al panel administrativo.
+- [x] Publicar y consultar la agenda de eventos desde JSON remoto.
+- [x] Consultar una API externa de divisas con fecha y atribución de fuente.
+- [x] Gestionar carga, errores, reintentos y respuestas inválidas.
+- [x] Completar 100 pruebas y actualizar JSDoc, Compodoc y README.
+- [x] Completar el cierre de Git, Trello y preparación de entrega (tarjeta 6).
+- [ ] Preparar JSON Server y las operaciones del catálogo para Semana 8 (tarjeta 7).
 
 ## Instalación y ejecución
 
@@ -246,7 +255,7 @@ Para trabajar en modo observación:
 npm test
 ```
 
-**Validación final — tarjeta 9 (24 de noviembre de 2026):** 69 de 69 pruebas aprobadas con Jasmine/Karma y Chrome integrado 158; compilación de producción exitosa. Ambos procesos terminaron con código de salida 0. Se supera el mínimo de cuatro pruebas solicitado.
+**Antecedente de Semana 6 — tarjeta 9 (24 de noviembre de 2026):** 69 de 69 pruebas aprobadas con Jasmine/Karma y Chrome integrado 158; compilación de producción exitosa. Ambos procesos terminaron con código de salida 0. Se supera el mínimo de cuatro pruebas solicitado.
 
 En el entorno de revisión se utilizó `CI=true NG_BUILD_PARALLEL_TS=0` para evitar el fallo previo del compilador paralelo. Karma se ejecutó una sola vez con una configuración temporal fuera del repositorio y captura manual del navegador integrado, ya que el lanzamiento automático de ChromeHeadless no estaba disponible. Al cerrar el servidor apareció un aviso de desconexión después de `TOTAL: 69 SUCCESS`; no hubo pruebas fallidas. Los comandos anteriores permiten repetir las pruebas desde el terminal local con ChromeHeadless.
 
@@ -269,11 +278,11 @@ El primer comando genera `documentation/`. El segundo vuelve a generar la docume
 
 La configuración se encuentra en `.compodocrc.json`. `tsconfig.doc.json` incluye los archivos TypeScript de `src/` y excluye únicamente las pruebas `*.spec.ts` y sus utilidades en `src/app/testing/`. La carpeta generada se omite de Git y puede reconstruirse con los comandos anteriores.
 
-La primera generación reconoce 16 componentes, 3 servicios, 2 guards y 6 interfaces, además de funciones, variables y tipos. **La tarjeta 7 incorpora comentarios JSDoc en componentes, servicios, modelos, guards, datos, configuración y validadores.** Los métodos documentan parámetros, resultados y errores cuando corresponde, incluidos los límites de la simulación local. La generación posterior informa 100 % en las 41 entidades del reporte de cobertura, sin ampliar las exclusiones. Este porcentaje mide presencia de comentarios en los elementos evaluados por Compodoc, no cobertura de pruebas ni corrección funcional. La revisión de la tarjeta 8 está completada: generación correcta, cobertura del 100 % y comprobación de navegación y presentación por muestreo.
+Como antecedente de Semana 6, la primera generación reconoció 16 componentes, 3 servicios, 2 guards y 6 interfaces, además de funciones, variables y tipos. **La tarjeta 7 de Semana 6 incorporó comentarios JSDoc en componentes, servicios, modelos, guards, datos, configuración y validadores.** Los métodos documentan parámetros, resultados y errores cuando corresponde, incluidos los límites de la simulación local. La generación posterior informa 100 % en las 41 entidades del reporte de cobertura, sin ampliar las exclusiones. Este porcentaje mide presencia de comentarios en los elementos evaluados por Compodoc, no cobertura de pruebas ni corrección funcional. La revisión de la tarjeta 8 está completada: generación correcta, cobertura del 100 % y comprobación de navegación y presentación por muestreo.
 
 Se fija `i18next` a `26.3.4` mediante un override limitado a Compodoc, para corregir la dependencia vulnerable incluida inicialmente ([aviso de seguridad](https://github.com/advisories/GHSA-6jcc-5g8w-32mx)). La instalación resultante informó cero vulnerabilidades en la revisión de esta tarjeta.
 
-### Revisión de la documentación — tarjeta 8
+### Antecedente: revisión documental de Semana 6 — tarjeta 8
 
 Revisión local realizada el 24 de noviembre de 2026:
 
@@ -292,25 +301,36 @@ Esta revisión no sustituye las pruebas funcionales ni su cobertura. La suite de
 ```text
 TurnoExtraAngular/
 ├── .github/workflows/deploy.yml
-├── public/img/juegos/
+├── public/
+│   ├── assets/data/
+│   │   ├── estadisticas.json
+│   │   └── eventos.json
+│   └── img/juegos/
 ├── src/
 │   ├── app/
 │   │   ├── components/
 │   │   │   ├── header/
 │   │   │   ├── footer/
+│   │   │   ├── panel-estadisticas/
+│   │   │   ├── conversion-divisa/
 │   │   │   ├── precio-juego/
 │   │   │   └── tarjeta-juego/
 │   │   ├── data/
 │   │   │   ├── categorias.ts
-│   │   │   └── juegos.ts
+│   │   │   ├── juegos.ts
+│   │   │   └── rutas-json.ts
 │   │   ├── guards/
 │   │   │   └── acceso.ts
 │   │   ├── models/
 │   │   │   ├── categoria.ts
 │   │   │   ├── juego.ts
+│   │   │   ├── estadisticas.ts
+│   │   │   ├── evento.ts
+│   │   │   ├── divisa.ts
 │   │   │   └── usuario.ts
 │   │   ├── pages/
 │   │   │   ├── inicio/
+│   │   │   ├── eventos/
 │   │   │   ├── categoria/
 │   │   │   ├── detalle-juego/
 │   │   │   ├── registro/
@@ -325,7 +345,10 @@ TurnoExtraAngular/
 │   │   │   ├── almacen.ts
 │   │   │   ├── auth.ts
 │   │   │   ├── catalogo.ts
-│   │   │   └── carrito-demo.ts
+│   │   │   ├── carrito-demo.ts
+│   │   │   ├── estadisticas.ts
+│   │   │   ├── eventos.ts
+│   │   │   └── divisas.ts
 │   │   ├── styles/
 │   │   │   ├── page.css
 │   │   │   ├── cuenta.css
@@ -370,7 +393,7 @@ Las mejoras locales de esta entrega estarán disponibles en el sitio una vez sub
 
 **Semana 7 — consumo de JSON local, JSON remoto y API externa implementado.**
 
-La aplicación es una demostración frontend con cuentas locales y dos roles. No tiene backend propio, base de datos remota, correo real ni pasarela de pago. Consulta estadísticas ficticias locales, eventos ficticios remotos y una API externa de divisas. La tarjeta 5 revisa pruebas y documentación; siguen el cierre de Git/Trello/entrega y la preparación opcional de JSON Server para Semana 8. Los resultados de Semana 6 se conservan como antecedentes históricos.
+La aplicación es una demostración frontend con cuentas locales y dos roles. No tiene backend propio, base de datos remota, correo real ni pasarela de pago. Consulta estadísticas ficticias locales, eventos ficticios remotos y una API externa de divisas. Las pruebas y documentación de la tarjeta 5 están verificadas y el cierre de la tarjeta 6 está completado. Queda la preparación de JSON Server para Semana 8 (tarjeta 7). Los resultados de Semana 6 se conservan como antecedentes históricos.
 
 Las tareas del proyecto se organizan mediante Trello y el control de versiones se realiza con Git y GitHub.
 
@@ -378,17 +401,18 @@ Las tareas del proyecto se organizan mediante Trello y el control de versiones s
 
 **Daniel Alarcón**\
 Duoc UC — Desarrollo Full Stack II (DSY2202)\
-Semanas 6 y 7\
+Experiencia 3 — Semana 7\
 2026
 
 ## Semana 7 — Consumo de JSON y APIs
 
 Se conservan las funcionalidades anteriores y se incorporan tres fuentes HTTP: estadísticas locales, agenda remota y divisas externas.
 
-| Archivo | Modelo | Uso previsto |
+| Fuente | Modelo | Uso actual |
 | --- | --- | --- |
 | `public/assets/data/estadisticas.json` | `Estadisticas`, `VentaCategoria` | Panel administrativo con resumen ficticio de noviembre de 2026 |
-| `public/assets/data/eventos.json` | `AgendaEventos`, `Evento` | Agenda pública de actividades ficticias, para publicar en GitHub Pages |
+| `public/assets/data/eventos.json` | `AgendaEventos`, `Evento` | Agenda pública de actividades ficticias publicada en GitHub Pages |
+| `https://indicadores.cl/api/v1/dolar.json` | `CotizacionDolar` | Conversión informativa CLP → USD |
 
 Ambos archivos están identificados con `esDemostracion: true`. Las estadísticas no representan las compras ni las cuentas del navegador. Los importes se expresan en CLP y los totales de ingresos y unidades se calculan desde `ventasPorCategoria`. Los eventos usan identificadores únicos, fechas con zona horaria explícita e imágenes existentes; no son convocatorias reales.
 
@@ -419,7 +443,7 @@ La agenda incluye carga, ausencia de eventos, error recuperable y reintento. No 
 
 Verificación: 81/81 pruebas Jasmine/Karma aprobadas en Chrome integrado, incluidas siete nuevas pruebas HTTP, presentación, ruta pública, reintento, datos vacíos, formato y cancelación. Compilación de producción correcta con advertencia de paquete inicial de 769,17 kB. Revisión visual en escritorio y anchos de 390 y 768 px, sin desbordamiento horizontal de la página.
 
-Pendiente tras subir el commit: verificar la nueva pantalla en `https://dizz7.github.io/TurnoExtraAngular/eventos`. El JSON remoto ya está publicado, pero la implementación local de la pantalla requiere su propio despliegue. Para actualizar la agenda, editar `public/assets/data/eventos.json`, hacer commit y publicar; GitHub Pages puede mantener temporalmente la versión anterior en caché. No se modifica el JSON remoto mediante POST, PUT o DELETE.
+Después de cada despliegue, comprobar la pantalla en `https://dizz7.github.io/TurnoExtraAngular/eventos`. Para actualizar la agenda, editar `public/assets/data/eventos.json`, hacer commit y publicar; GitHub Pages puede mantener temporalmente la versión anterior en caché. No se modifica el JSON remoto mediante POST, PUT o DELETE.
 
 ### Semana 7 — Tarjeta 4: API externa de divisas
 
