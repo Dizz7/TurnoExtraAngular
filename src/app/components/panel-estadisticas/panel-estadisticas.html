@@ -1,0 +1,33 @@
+<section class="panel" aria-labelledby="titulo-estadisticas" [attr.aria-busy]="cargando()">
+  <h2 id="titulo-estadisticas">Resumen de actividad</h2>
+  <p class="aviso">Datos ficticios de demostración. No representan las compras ni las cuentas de este navegador.</p>
+  @if (cargando()) {
+    <p role="status">Cargando estadísticas…</p>
+  } @else if (error()) {
+    <p role="alert">{{ error() }}</p>
+    <button type="button" class="btn-secondary" (click)="cargar()">Reintentar</button>
+  } @else if (datos(); as resumen) {
+    <p>Período: {{ resumen.periodo }} · Actualizado: {{ resumen.actualizado }}</p>
+    @if (resumen.ventasPorCategoria.length === 0) {
+      <p role="status">No hay estadísticas por categoría para este período.</p>
+    } @else {
+      <div class="row g-3 indicadores">
+        <div class="col-12 col-sm-6 col-lg-3"><div class="indicador"><span>Ingresos simulados</span><strong>{{ ingresos() | currency:'CLP':'symbol-narrow':'1.0-0' }}</strong></div></div>
+        <div class="col-12 col-sm-6 col-lg-3"><div class="indicador"><span>Unidades vendidas</span><strong>{{ unidades() | number:'1.0-0' }}</strong></div></div>
+        <div class="col-12 col-sm-6 col-lg-3"><div class="indicador"><span>Pedidos</span><strong>{{ resumen.pedidos | number:'1.0-0' }}</strong></div></div>
+        <div class="col-12 col-sm-6 col-lg-3"><div class="indicador"><span>Clientes</span><strong>{{ resumen.clientes | number:'1.0-0' }}</strong></div></div>
+      </div>
+      <div class="tabla-contenedor">
+        <table class="table">
+          <caption>Ventas ficticias por categoría · importes en CLP</caption>
+          <thead><tr><th scope="col">Categoría</th><th scope="col" class="numero">Unidades</th><th scope="col" class="numero">Ingresos</th></tr></thead>
+          <tbody>
+            @for (venta of resumen.ventasPorCategoria; track venta.categoria) {
+              <tr><th scope="row">{{ categorias[venta.categoria].nombre }}</th><td class="numero">{{ venta.unidades }}</td><td class="numero">{{ venta.ingresos | currency:'CLP':'symbol-narrow':'1.0-0' }}</td></tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  }
+</section>

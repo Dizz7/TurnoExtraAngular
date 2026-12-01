@@ -380,7 +380,7 @@ Experiencia 2 — Semana 6\
 
 ## Semana 7 — Consumo de JSON y APIs
 
-La tarjeta 1 prepara datos propios y configuración HTTP sobre el proyecto existente. Los servicios de lectura y las nuevas vistas se implementarán en las tarjetas 2 y 3; todavía no se muestran estos datos en la interfaz.
+La tarjeta 1 prepara datos propios y configuración HTTP sobre el proyecto existente. La tarjeta 2 incorpora el servicio y panel de estadísticas; los eventos siguen pendientes de la tarjeta 3.
 
 | Archivo | Modelo | Uso previsto |
 | --- | --- | --- |
@@ -397,3 +397,13 @@ Ambos archivos están identificados con `esDemostracion: true`. Las estadística
 Las URLs públicas solo estarán disponibles después de publicar estos cambios. La fuente remota de eventos se conectará en la tarjeta 3. Las imágenes de eventos se resuelven respecto a la aplicación. Los archivos de `public/` son públicos aunque la futura vista de estadísticas esté restringida por rol: contienen únicamente datos ficticios, nunca cuentas ni contraseñas.
 
 Estos JSON estáticos se consultarán mediante GET; modificar una copia en memoria no escribe en el archivo. JSON Server y la persistencia mediante operaciones HTTP corresponden a la preparación de Semana 8. La configuración sigue la [documentación de HttpClient de Angular](https://angular.dev/guide/http/setup).
+
+### Semana 7 — Tarjeta 2: panel administrativo
+
+La ruta `/admin` incluye `PanelEstadisticas`, que consulta `assets/data/estadisticas.json` mediante `EstadisticasService`, HttpClient y un Observable. Muestra ingresos simulados, unidades, pedidos, clientes y desglose por categoría. El resumen se identifica como ficticio y no se recalcula con las compras del navegador.
+
+Incluye estados de carga, error con reintento y ausencia de estadísticas. El servicio rechaza respuestas con formato inválido y categorías desconocidas o duplicadas. El componente evita solicitudes simultáneas y cancela la suscripción al destruirse. Se conserva el formulario de stock y los guards existentes: una visita anónima redirige al login y un cliente no puede acceder a la vista administrativa. El archivo JSON sigue siendo público y solo contiene datos ficticios.
+
+Verificación del 1 de diciembre de 2026: 74/74 pruebas Jasmine/Karma aprobadas en Chrome integrado (cinco nuevas para HTTP, carga, totales, vacío, reintento, formato y cancelación). Compilación de producción y generación de Compodoc correctas. Continúa la advertencia de tamaño: paquete inicial de 763,98 kB frente al aviso de 500 kB. Panel revisado en navegador de escritorio y anchos de 390 y 768 px, sin desbordamiento horizontal de la página; acceso administrador y rechazo de cliente comprobados.
+
+Para verlo: ejecutar `npm start`, ingresar con `admin@turnoextra.demo` / `Admin123` (si no se modificó la cuenta demo) y abrir Administrar. El JSON actual produce ingresos simulados de 1.740.000 CLP, 70 unidades, 38 pedidos y 31 clientes.

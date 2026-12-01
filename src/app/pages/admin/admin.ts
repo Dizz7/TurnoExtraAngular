@@ -1,3 +1,4 @@
+import { PanelEstadisticas } from '../../components/panel-estadisticas/panel-estadisticas';
 import { errorCampo } from '../../validators/cuenta';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Component, inject } from '@angular/core';
@@ -6,7 +7,7 @@ import { Catalogo } from '../../services/catalogo';
 /** Privilegio exclusivo del administrador: actualizar disponibilidad del catálogo. */
 @Component({
   selector: 'app-admin',
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, PanelEstadisticas],
   templateUrl: './admin.html',
   styleUrl: '../../styles/cuenta.css',
 })

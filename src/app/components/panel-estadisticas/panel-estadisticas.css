@@ -1,0 +1,13 @@
+:host { display: block; margin: 1.5rem 0 2rem; }
+.panel { padding: clamp(1rem, 3vw, 2rem); border-radius: 1.25rem; background: #fff; border: 1px solid #e9def1; color: #352c42; }
+h2 { font-size: 1.5rem; font-weight: 800; }
+.aviso { background: #f3edf8; padding: .8rem; border-radius: .6rem; }
+.indicadores { margin-bottom: 1.5rem; }
+.indicador { background: #f8f5fc; border-radius: .8rem; padding: 1rem; height: 100%; }
+.indicador span, .indicador strong { display: block; }
+.indicador strong { font-size: clamp(1.2rem, 2vw, 1.6rem); margin-top: .4rem; overflow-wrap: anywhere; }
+.tabla-contenedor { overflow-x: auto; }
+.table { margin-bottom: 0; }
+.table th, .table td { padding: .75rem .4rem; }
+.numero { text-align: right; white-space: nowrap; }
+caption { color: #574a65; }
