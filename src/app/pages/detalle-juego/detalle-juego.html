@@ -19,6 +19,7 @@
         <button type="button" class="btn-primary" [disabled]="juego.stock <= 0" (click)="carrito.agregar(juego)">
           🛒 Agregar al carrito
         </button>
+        <app-conversion-divisa [precio]="juego.precio" />
         <div class="cart-feedback" role="status" aria-live="polite">
           <p>🛒 Juegos agregados: {{ carrito.cantidadCarrito() }}</p>
           @if (carrito.ultimoJuegoAgregado()) {

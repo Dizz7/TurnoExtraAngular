@@ -4,13 +4,14 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Catalogo } from '../../services/catalogo';
 import { CATEGORIAS } from '../../data/categorias';
 import type { Juego } from '../../models/juego';
+import { ConversionDivisa } from '../../components/conversion-divisa/conversion-divisa';
 import { PrecioJuego } from '../../components/precio-juego/precio-juego';
 import { CarritoDemo } from '../../services/carrito-demo';
 
 /** Detalle reutilizable que sigue el identificador de ruta y los cambios del inventario. */
 @Component({
   selector: 'app-detalle-juego',
-  imports: [RouterLink, PrecioJuego],
+  imports: [RouterLink, PrecioJuego, ConversionDivisa],
   templateUrl: './detalle-juego.html',
   styleUrls: ['../../styles/page.css', './detalle-juego.css']
 })

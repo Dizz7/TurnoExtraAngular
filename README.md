@@ -417,3 +417,34 @@ La agenda incluye carga, ausencia de eventos, error recuperable y reintento. No 
 Verificación: 81/81 pruebas Jasmine/Karma aprobadas en Chrome integrado, incluidas siete nuevas pruebas HTTP, presentación, ruta pública, reintento, datos vacíos, formato y cancelación. Compilación de producción correcta con advertencia de paquete inicial de 769,17 kB. Revisión visual en escritorio y anchos de 390 y 768 px, sin desbordamiento horizontal de la página.
 
 Pendiente tras subir el commit: verificar la nueva pantalla en `https://dizz7.github.io/TurnoExtraAngular/eventos`. El JSON remoto ya está publicado, pero la implementación local de la pantalla requiere su propio despliegue. Para actualizar la agenda, editar `public/assets/data/eventos.json`, hacer commit y publicar; GitHub Pages puede mantener temporalmente la versión anterior en caché. No se modifica el JSON remoto mediante POST, PUT o DELETE.
+
+### Semana 7 — Tarjeta 4: API externa de divisas
+
+El detalle de cada juego incluye una conversión opcional de CLP a USD mediante
+`https://indicadores.cl/api/v1/dolar.json`. [Documentación de la fuente](https://indicadores.cl/api/).
+El proveedor ofrece CORS abierto y exige citar indicadores.cl con enlace a su documentación; la consulta no
+requiere credenciales. No se envían datos del usuario ni del carrito.
+
+- `DivisasService` consulta por HTTP y valida indicador, unidad, fecha de calendario válida
+  y valor positivo. Utiliza el valor vigente publicado y limita la espera a 10 segundos.
+- `ConversionDivisa` consulta bajo demanda y muestra `precio CLP / valor del dólar`,
+  fecha y enlace a la fuente. La fecha identifica el día del indicador en UTC.
+- Ofrece estados de carga, fallo y reintento. Al salir cancela la solicitud.
+- La referencia no es una cotización en tiempo real, no incluye comisiones y nunca
+  modifica los precios CLP del catálogo, carrito o pago simulado.
+- No hay reemplazo silencioso con datos ficticios ni solicitudes automáticas por cada tarjeta.
+
+Validación local: compilación correcta y 90 pruebas Jasmine/Karma exitosas (incluyen
+9 casos de divisas con HTTP simulado). Continúan las advertencias preexistentes de
+Jasmine/ESM y presupuesto inicial: 775,12 kB frente a 500 kB de advertencia.
+En navegador se verificó el estado de error y que agregar al carrito sigue funcionando.
+
+La fuente anterior (mindicador.cl) se sustituyó tras agotar el tiempo de espera en las
+pruebas del desarrollador y del revisor. indicadores.cl respondió HTTP 200 con JSON
+y `Access-Control-Allow-Origin: *` el 1 de diciembre de 2026.
+Para verificar: `npm start`, abrir un juego y pulsar «Consultar referencia en USD».
+La publicación y comprobación desde GitHub Pages se realizan después del commit y despliegue.
+
+Consulta real verificada desde la aplicación local: Wingspan (54.990 CLP) mostró
+US$53,13 con tasa 1.034,97 CLP/USD del 1 de diciembre de 2026 y enlace a la fuente.
+Estos valores son evidencia de esa consulta, no constantes de la aplicación.

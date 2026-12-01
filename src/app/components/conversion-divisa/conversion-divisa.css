@@ -1,0 +1,5 @@
+aside { margin-block: 1rem; padding: 1rem; background: #f5f1ff; border-radius: 1rem; font-size: .9rem; }
+p { margin: 0 0 .5rem; }
+button { border: 1px solid #634488; border-radius: .5rem; background: white; color: #4d326f; padding: .5rem .75rem; cursor: pointer; max-width: 100%; }
+button:disabled { opacity: .6; cursor: wait; }
+a { display: block; margin-top: .5rem; color: #4d326f; overflow-wrap: anywhere; }

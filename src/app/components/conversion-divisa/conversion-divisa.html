@@ -1,0 +1,16 @@
+<aside aria-label="Conversión informativa de divisas">
+  <p>Referencia en dólares (USD). La compra se calcula en CLP.</p>
+  <div aria-live="polite" role="status">
+    @if (cargando()) { <p>Consultando cotización…</p> }
+    @if (cotizacion(); as dato) {
+      <p><strong>Aproximadamente {{ referencia() }}</strong></p>
+      <p>1 USD = {{ dato.valor }} CLP · Indicador del {{ fecha(dato.fecha) }}.</p>
+      <p>Dato publicado, no una cotización en tiempo real. No incluye comisiones.</p>
+    }
+    @if (error()) { <p>No pudimos obtener la cotización. Puedes continuar comprando en CLP.</p> }
+  </div>
+  <button type="button" (click)="consultar()" [disabled]="cargando()">
+    {{ error() ? 'Reintentar conversión' : cotizacion() ? 'Actualizar conversión' : 'Consultar referencia en USD' }}
+  </button>
+  <a [href]="fuente" target="_blank" rel="noopener noreferrer">Fuente: indicadores.cl</a>
+</aside>
