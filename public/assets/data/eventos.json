@@ -1,0 +1,36 @@
+{
+  "esDemostracion": true,
+  "actualizado": "2026-12-01",
+  "eventos": [
+    {
+      "id": "encuentro-familiar-diciembre",
+      "titulo": "Tarde de juegos en familia",
+      "descripcion": "Evento ficticio para conocer juegos familiares y compartir partidas guiadas.",
+      "fecha": "2026-12-12T16:00:00-03:00",
+      "lugar": "Espacio TurnoExtra (ficticio)",
+      "tipo": "encuentro",
+      "imagen": "img/juegos/dobble.png",
+      "gratuito": true
+    },
+    {
+      "id": "taller-estrategia-diciembre",
+      "titulo": "Primeros pasos en estrategia",
+      "descripcion": "Taller de demostración para descubrir mecánicas de planificación con juegos de mesa.",
+      "fecha": "2026-12-19T11:00:00-03:00",
+      "lugar": "Espacio TurnoExtra (ficticio)",
+      "tipo": "taller",
+      "imagen": "img/juegos/catan.png",
+      "gratuito": true
+    },
+    {
+      "id": "torneo-creatividad-enero",
+      "titulo": "Desafío de creatividad",
+      "descripcion": "Torneo ficticio de historias e imaginación; no admite inscripciones reales.",
+      "fecha": "2027-01-09T17:00:00-03:00",
+      "lugar": "Espacio TurnoExtra (ficticio)",
+      "tipo": "torneo",
+      "imagen": "img/juegos/dixit.png",
+      "gratuito": true
+    }
+  ]
+}

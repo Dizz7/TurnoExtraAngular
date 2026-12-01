@@ -377,3 +377,23 @@ Las tareas del proyecto se organizan mediante Trello y el control de versiones s
 Duoc UC — Desarrollo Full Stack II (DSY2202)\
 Experiencia 2 — Semana 6\
 2026
+
+## Semana 7 — Consumo de JSON y APIs
+
+La tarjeta 1 prepara datos propios y configuración HTTP sobre el proyecto existente. Los servicios de lectura y las nuevas vistas se implementarán en las tarjetas 2 y 3; todavía no se muestran estos datos en la interfaz.
+
+| Archivo | Modelo | Uso previsto |
+| --- | --- | --- |
+| `public/assets/data/estadisticas.json` | `Estadisticas`, `VentaCategoria` | Panel administrativo con resumen ficticio de noviembre de 2026 |
+| `public/assets/data/eventos.json` | `AgendaEventos`, `Evento` | Agenda pública de actividades ficticias, para publicar en GitHub Pages |
+
+Ambos archivos están identificados con `esDemostracion: true`. Las estadísticas no representan las compras ni las cuentas del navegador. Los importes se expresan en CLP y los totales de ingresos y unidades se podrán calcular desde `ventasPorCategoria`. Los eventos usan identificadores únicos, fechas con zona horaria explícita e imágenes existentes; no son convocatorias reales.
+
+`app.config.ts` configura explícitamente `provideHttpClient()`. `src/app/data/rutas-json.ts` centraliza las rutas relativas, sin barra inicial, para respetar el `<base href>` del despliegue:
+
+- Desarrollo: `http://localhost:4200/assets/data/estadisticas.json` y `http://localhost:4200/assets/data/eventos.json`.
+- Publicación prevista: `https://dizz7.github.io/TurnoExtraAngular/assets/data/estadisticas.json` y `https://dizz7.github.io/TurnoExtraAngular/assets/data/eventos.json`.
+
+Las URLs públicas solo estarán disponibles después de publicar estos cambios. La fuente remota de eventos se conectará en la tarjeta 3. Las imágenes de eventos se resuelven respecto a la aplicación. Los archivos de `public/` son públicos aunque la futura vista de estadísticas esté restringida por rol: contienen únicamente datos ficticios, nunca cuentas ni contraseñas.
+
+Estos JSON estáticos se consultarán mediante GET; modificar una copia en memoria no escribe en el archivo. JSON Server y la persistencia mediante operaciones HTTP corresponden a la preparación de Semana 8. La configuración sigue la [documentación de HttpClient de Angular](https://angular.dev/guide/http/setup).

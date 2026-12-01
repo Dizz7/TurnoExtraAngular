@@ -1,0 +1,30 @@
+{
+  "esDemostracion": true,
+  "periodo": "2026-11",
+  "actualizado": "2026-12-01",
+  "moneda": "CLP",
+  "pedidos": 38,
+  "clientes": 31,
+  "ventasPorCategoria": [
+    {
+      "categoria": "estrategia",
+      "unidades": 24,
+      "ingresos": 840000
+    },
+    {
+      "categoria": "familiares",
+      "unidades": 18,
+      "ingresos": 360000
+    },
+    {
+      "categoria": "creatividad",
+      "unidades": 12,
+      "ingresos": 300000
+    },
+    {
+      "categoria": "fiesta",
+      "unidades": 16,
+      "ingresos": 240000
+    }
+  ]
+}
