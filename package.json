@@ -9,7 +9,9 @@
     "test": "ng test",
     "docs:build": "compodoc -c .compodocrc.json",
     "docs:serve": "compodoc -c .compodocrc.json --serve --host 127.0.0.1 --port 8080",
-    "docs:watch": "compodoc -c .compodocrc.json --serve --watch --host 127.0.0.1 --port 8080"
+    "docs:watch": "compodoc -c .compodocrc.json --serve --watch --host 127.0.0.1 --port 8080",
+    "api": "json-server data/db.json --host 127.0.0.1 --port 3000",
+    "api:watch": "json-server --watch data/db.json --host 127.0.0.1 --port 3000"
   },
   "private": true,
   "packageManager": "npm@11.19.1",
@@ -32,6 +34,7 @@
     "@types/jasmine": "^7.0.0",
     "jasmine-core": "^7.0.2",
     "jsdom": "^30.0.0",
+    "json-server": "0.17.4",
     "karma": "^6.4.4",
     "karma-chrome-launcher": "^3.2.0",
     "karma-coverage": "^2.2.1",

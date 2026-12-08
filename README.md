@@ -4,7 +4,7 @@ Proyecto académico desarrollado para la asignatura **Desarrollo Full Stack II (
 
 **Estudiante:** Daniel Alarcón\
 **Experiencia:** 3 — Consumo de JSON y APIs\
-**Semana:** 7\
+**Semana:** 8\
 **Framework:** Angular 22
 
 ## Descripción
@@ -15,7 +15,7 @@ El proyecto nació en la Experiencia 1 con HTML5, CSS3, Bootstrap y JavaScript. 
 
 La entrega de Semana 7 incorpora consumo HTTP mediante servicios Angular: estadísticas desde un JSON local, una agenda de eventos desde un JSON remoto en GitHub Pages y conversión informativa de CLP a USD con la API de indicadores.cl. Incluye estados de carga, errores recuperables, validación de respuestas y pruebas HTTP. Se conservan los formularios reactivos, las cuentas y roles, el carrito, el pago simulado y el diseño responsive de las semanas anteriores.
 
-**Estado actual:** tarjetas 1 a 6 completadas. Última validación: 100/100 pruebas aprobadas, compilación correcta y Compodoc actualizado. La tarjeta 7 prepara JSON Server para Semana 8 y todavía no está implementada.
+**Estado actual:** Semana 7 completada. Semana 8, tarjeta 1: catálogo persistente y API JSON Server preparados. La conexión CRUD desde Angular y Docker Compose corresponden a las siguientes tarjetas. La última suite Angular verificada contiene 100 pruebas aprobadas.
 
 ## Tecnologías y herramientas
 
@@ -174,7 +174,8 @@ Se mantiene Bootstrap para la cuadrícula y la navegación responsive. En Semana
 - [x] Gestionar carga, errores, reintentos y respuestas inválidas.
 - [x] Completar 100 pruebas y actualizar JSDoc, Compodoc y README.
 - [x] Completar el cierre de Git, Trello y preparación de entrega (tarjeta 6).
-- [ ] Preparar JSON Server y las operaciones del catálogo para Semana 8 (tarjeta 7).
+- [x] Preparar JSON Server para Semana 8 (realizado como tarjeta 1 de Semana 8).
+- [ ] Integrar las operaciones CRUD desde Angular y Docker Compose durante Semana 8.
 
 ## Instalación y ejecución
 
@@ -393,7 +394,7 @@ Las mejoras locales de esta entrega estarán disponibles en el sitio una vez sub
 
 **Semana 7 — consumo de JSON local, JSON remoto y API externa implementado.**
 
-La aplicación es una demostración frontend con cuentas locales y dos roles. No tiene backend propio, base de datos remota, correo real ni pasarela de pago. Consulta estadísticas ficticias locales, eventos ficticios remotos y una API externa de divisas. Las pruebas y documentación de la tarjeta 5 están verificadas y el cierre de la tarjeta 6 está completado. Queda la preparación de JSON Server para Semana 8 (tarjeta 7). Los resultados de Semana 6 se conservan como antecedentes históricos.
+La aplicación es una demostración frontend con cuentas locales y dos roles. No tiene backend propio, base de datos remota, correo real ni pasarela de pago. Consulta estadísticas ficticias locales, eventos ficticios remotos y una API externa de divisas. Las pruebas y documentación de la tarjeta 5 están verificadas y el cierre de la tarjeta 6 está completado. JSON Server ya está preparado como tarjeta 1 de Semana 8; quedan la integración Angular y Docker Compose. Los resultados de Semana 6 se conservan como antecedentes históricos.
 
 Las tareas del proyecto se organizan mediante Trello y el control de versiones se realiza con Git y GitHub.
 
@@ -512,3 +513,65 @@ con código 0. Se mantiene el aviso de Jasmine/ESM y el presupuesto de advertenc
 Se revisaron 50 páginas de Compodoc y 1.299 referencias locales, sin archivos ni
 anclas ausentes. Los componentes, servicios y modelo de divisas revisados de Semana 7
 figuran con 100 % de documentación en Compodoc; esto mide comentarios, no cobertura funcional.
+
+
+## Semana 8 — Tarjeta 1: catálogo persistente con JSON Server
+
+Se utiliza **JSON Server 0.17.4**, fijado en `package.json` y `package-lock.json`,
+siguiendo la versión de los ejemplos del profesor.
+[Documentación de esta versión](https://github.com/typicode/json-server/tree/v0.17.4).
+
+`data/db.json` contiene la colección `juegos`, con los 12 juegos iniciales y sus
+identificadores de texto, categorías, precios CLP, imágenes y stock originales.
+Las imágenes siguen en `public/img/juegos/`; sus rutas son relativas a Angular.
+El archivo contiene solo datos ficticios del catálogo, sin cuentas ni credenciales.
+
+### Iniciar la API local
+
+Desde la raíz del proyecto:
+
+```bash
+npm ci
+npm run api
+```
+
+La API escucha en `http://127.0.0.1:3000`; detener con Ctrl+C.
+En otra terminal se puede iniciar Angular con `npm start`.
+**En esta tarjeta Angular todavía utiliza su catálogo TypeScript en memoria**:
+los cambios de la API se integrarán con las pantallas en las tarjetas siguientes.
+
+| Método | Endpoint | Operación |
+| --- | --- | --- |
+| GET | `/juegos` | Listar juegos |
+| GET | `/juegos/wingspan` | Consultar por identificador |
+| POST | `/juegos` | Crear un juego |
+| PUT | `/juegos/:id` | Reemplazar los datos de un juego |
+| PATCH | `/juegos/:id` | Modificar campos, por ejemplo stock |
+| DELETE | `/juegos/:id` | Eliminar un juego |
+
+Los cuerpos de POST, PUT y PATCH se envían como objetos JSON con
+`Content-Type: application/json`. Se conservarán identificadores de texto únicos.
+JSON Server guarda los cambios HTTP en `data/db.json`; reiniciar la API no los borra.
+Este backend simulado no implementa autorización ni validaciones de negocio.
+
+Consulta de ejemplo:
+
+```bash
+curl http://127.0.0.1:3000/juegos
+curl http://127.0.0.1:3000/juegos/wingspan
+```
+
+`npm run api` no vigila ediciones manuales del archivo: si lo editas directamente,
+reinicia la API. Opcionalmente, `npm run api:watch` recarga esas ediciones.
+Si el modo watch informa `EMFILE`, usa `npm run api`; la persistencia de las
+operaciones HTTP funciona igualmente. No es necesario instalar JSON Server globalmente.
+
+Verificación del 8 de diciembre de 2026: GET del listado y por identificador,
+POST, PUT, PATCH, persistencia después de detener/reiniciar la API y DELETE con
+posterior respuesta 404. Se utilizó un juego temporal y al finalizar se comprobó
+que solo quedaban los 12 juegos originales. No se modificaron sus precios ni stock.
+
+La instalación informó avisos de seguridad en dependencias de las herramientas
+Angular, Karma y Compodoc. Se registraron para revisión; no se ejecutó
+`npm audit fix --force` ni se cambiaron versiones principales automáticamente.
+Docker y la conexión CRUD desde Angular aún no forman parte de esta tarjeta.
