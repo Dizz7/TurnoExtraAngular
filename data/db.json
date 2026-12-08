@@ -111,14 +111,14 @@
       "id": "just-one"
     },
     {
-      "id": "pictionary",
       "nombre": "Pictionary",
       "categoria": "creatividad",
       "descripcion": "Convierte palabras en dibujos y ayuda a tu equipo a adivinarlas antes de que termine el tiempo. ¡Cada trazo puede ser la pista clave!",
       "precio": 19992,
       "anterior": 24990,
       "imagen": "img/juegos/pictionary.png",
-      "stock": 10
+      "stock": 10,
+      "id": "pictionary"
     }
   ]
 }
