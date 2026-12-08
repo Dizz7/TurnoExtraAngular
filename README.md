@@ -15,7 +15,7 @@ El proyecto nació en la Experiencia 1 con HTML5, CSS3, Bootstrap y JavaScript. 
 
 La entrega de Semana 7 incorpora consumo HTTP mediante servicios Angular: estadísticas desde un JSON local, una agenda de eventos desde un JSON remoto en GitHub Pages y conversión informativa de CLP a USD con la API de indicadores.cl. Incluye estados de carga, errores recuperables, validación de respuestas y pruebas HTTP. Se conservan los formularios reactivos, las cuentas y roles, el carrito, el pago simulado y el diseño responsive de las semanas anteriores.
 
-**Estado actual:** Semana 7 completada. Semana 8, tarjetas 1 a 5: API, CRUD administrativo, catálogo, detalle y compra simulada integrados con JSON Server, con ejecución local mediante Docker Compose. La última suite verificada contiene 133 pruebas aprobadas.
+**Estado actual:** Semana 7 completada. Semana 8, tarjetas 1 a 5: API, CRUD administrativo, catálogo, detalle y compra simulada integrados con JSON Server, con ejecución local mediante Docker Compose. La última suite verificada contiene 137 pruebas aprobadas.
 
 ## Tecnologías y herramientas
 
@@ -757,3 +757,22 @@ con datos de la API, sin errores de consola. La compilación dentro del contened
 finalizó correctamente, manteniendo el aviso de tamaño inicial de 797,05 kB frente
 al umbral de advertencia de 500 kB. En esta tarjeta no se modificó el código Angular
 ni se repitió la suite: su último resultado sigue siendo 133/133 en la tarjeta 4.
+
+
+### Restaurar datos de ejemplo
+
+En `/admin`, el botón **Restaurar datos de ejemplo** solicita confirmación y recupera
+los 12 juegos iniciales, incluidos los eliminados (por ejemplo, Pictionary). Restablece
+todos sus campos originales, precios y stock de 10 unidades. Conserva los juegos
+personalizados cuyos identificadores no pertenecen a los ejemplos. No cambia cuentas,
+sesiones ni carrito; actualizar el carrito para consultar nuevamente precios y stock.
+
+La operación consulta la API actual, crea los ejemplos ausentes con POST y reemplaza
+los existentes con PUT. Bloquea los envíos mientras está pendiente y requiere rol
+administrador en la interfaz. Esperar a que termine sin salir de la página. JSON Server
+no ofrece transacciones: ante un fallo se avisa de posibles cambios parciales y se pide
+recargar y revisar antes de reintentar. No es una recuperación automática ante fallos de red.
+
+Verificado el 8 de diciembre de 2026: **137/137 pruebas Jasmine/Karma aprobadas**,
+con cuatro casos nuevos de restauración. Compilación Docker correcta y restauración real
+desde el panel administrativo comprobada: Pictionary recuperado y 12 juegos persistidos.

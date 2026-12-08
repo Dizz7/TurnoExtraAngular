@@ -41,6 +41,8 @@ export class Admin {
   readonly editando = signal<string | null>(null);
   /** Registro cuya eliminación requiere confirmación explícita en pantalla. */
   readonly pendiente = signal<Juego | null>(null);
+  /** Confirmación visible antes de sobrescribir los datos de ejemplo. */
+  readonly confirmarRestauracion = signal(false);
   /** Opciones de categoría reconocidas por el modelo. */
   readonly categorias = Object.entries(CATEGORIAS).map(([id, valor]) => ({ id, nombre: valor.nombre }));
   /** Portadas existentes; se seleccionan para evitar rutas inexistentes o externas. */
@@ -136,6 +138,33 @@ export class Admin {
         this.mensaje.set('Juego eliminado de la API.');
       },
       error: () => { this.guardando.set(false); this.error.set('No pudimos eliminar el juego. Recarga el listado para comprobar su estado.'); },
+    });
+  }
+
+  /** Abre la confirmación sin escribir en la API. */
+  solicitarRestauracion(): void {
+    if (this.guardando() || this.cargando() || !this.permitido()) return;
+    this.pendiente.set(null); this.error.set(''); this.mensaje.set('');
+    this.confirmarRestauracion.set(true);
+  }
+
+  /** Recupera ejemplos eliminados y reinicia sus campos; conserva juegos personalizados.
+   * Un fallo o salir de la vista puede dejar cambios parciales porque JSON Server
+   * no ofrece transacciones. El usuario debe recargar y revisar antes de reintentar.
+   */
+  restaurarEjemplos(): void {
+    if (!this.confirmarRestauracion() || this.guardando() || this.cargando() || !this.permitido()) return;
+    this.guardando.set(true); this.error.set(''); this.mensaje.set('');
+    this.api.restaurarEjemplos().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: juegos => {
+        this.juegos.set(juegos); this.cargado.set(true); this.guardando.set(false);
+        this.confirmarRestauracion.set(false); this.nuevo();
+        this.mensaje.set('Los 12 juegos de ejemplo fueron restaurados. Los juegos personalizados se conservaron.');
+      },
+      error: () => {
+        this.guardando.set(false); this.cargado.set(false); this.confirmarRestauracion.set(false);
+        this.error.set('No se completó la restauración. Puede haber cambios parciales. Recarga el listado y revisa los datos antes de reintentar.');
+      },
     });
   }
 

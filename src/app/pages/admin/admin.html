@@ -8,6 +8,16 @@
     <button class="btn-secondary" (click)="cargar()" [disabled]="cargando() || guardando()">Recargar juegos</button>
     <button class="btn-secondary" (click)="nuevo()" [disabled]="guardando()">Nuevo juego</button>
   </div>
+  <section class="notice" aria-labelledby="restaurar-titulo">
+    <h2 id="restaurar-titulo">Datos de ejemplo</h2>
+    <p>Recupera los 12 juegos originales, incluidos los eliminados. Sus precios, descripciones y stock volverán a los valores iniciales (stock: 10). Los juegos con otros identificadores se conservan.</p>
+    <button type="button" class="btn-secondary" (click)="solicitarRestauracion()" [disabled]="cargando() || guardando()">Restaurar datos de ejemplo</button>
+    @if (confirmarRestauracion()) {
+      <p>¿Confirmas reemplazar los cambios de los juegos de ejemplo? Espera a que termine sin salir de esta página.</p>
+      <button type="button" class="btn-secondary" (click)="confirmarRestauracion.set(false)" [disabled]="guardando()">Cancelar restauración</button>
+      <button type="button" class="btn-primary" (click)="restaurarEjemplos()" [disabled]="guardando()">{{ guardando() ? 'Restaurando…' : 'Confirmar restauración' }}</button>
+    }
+  </section>
   @if (cargando()) { <p role="status">Cargando juegos…</p> }
   <form class="account-card" [formGroup]="formulario" (ngSubmit)="guardar()" novalidate>
     <h2>{{ editando() ? 'Editar juego' : 'Crear juego' }}</h2>

@@ -1,7 +1,8 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable, map } from 'rxjs';
+import { Observable, map, from, switchMap, concatMap, toArray } from 'rxjs';
 import { Juego, NuevoJuego, DatosJuego } from '../models/juego';
+import { JUEGOS } from '../data/juegos';
 import { CATEGORIAS } from '../data/categorias';
 
 /** Adaptador REST del catálogo. Propaga errores HTTP para que la vista permita reintentar.
@@ -47,6 +48,20 @@ export class JuegosApi {
   /** Elimina un juego; devuelve void independientemente del cuerpo de respuesta. */
   eliminar(id: string): Observable<void> {
     return this.http.delete<unknown>(this.ruta(id)).pipe(map(() => undefined));
+  }
+
+  /** Restaura los doce ejemplos mediante POST/PUT, conservando juegos personalizados.
+   * Consulta los IDs actuales antes de escribir. No es una transacción: un fallo puede
+   * dejar una restauración parcial; una nueva ejecución vuelve a consultar el servidor.
+   */
+  restaurarEjemplos(): Observable<Juego[]> {
+    return this.listar().pipe(switchMap(actuales => {
+      const ids = new Set(actuales.map(j => j.id));
+      return from(JUEGOS).pipe(concatMap(juego => {
+        const { id, ...datos } = juego;
+        return ids.has(id) ? this.actualizar(id, datos) : this.crear({ ...juego });
+      }), toArray());
+    }), switchMap(() => this.listar()));
   }
 
   /** Codifica el identificador como un solo segmento de URL. */

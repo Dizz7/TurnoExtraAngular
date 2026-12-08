@@ -93,4 +93,41 @@ describe('Mantenedor administrativo REST', () => {
     req.flush(req.request.body);expect(c.error()).toBe('');
   });
 
+  it('no restaura sin confirmación y permite cancelar desde la pantalla', () => {
+    const f=crear(),c=f.componentInstance;http.expectOne(url).flush([original]);
+    c.restaurarEjemplos();http.expectNone(url);f.detectChanges();
+    const boton=(texto:string) => Array.from(f.nativeElement.querySelectorAll('button') as NodeListOf<HTMLButtonElement>).find(b=>b.textContent?.trim()===texto)!;
+    boton('Restaurar datos de ejemplo').click();f.detectChanges();
+    expect(c.confirmarRestauracion()).toBeTrue();http.expectNone(url);
+    boton('Cancelar restauración').click();c.restaurarEjemplos();http.expectNone(url);
+  });
+  it('recupera eliminados, reinicia ejemplos y conserva personalizados sin duplicar envíos', () => {
+    const f=crear(),c=f.componentInstance;http.expectOne(url).flush([]);
+    const personalizado={...original,id:'personalizado'};
+    c.solicitarRestauracion();c.restaurarEjemplos();c.restaurarEjemplos();
+    http.expectOne({url,method:'GET'}).flush([{...original,stock:0},personalizado]);
+    expect(c.guardando()).toBeTrue();
+    for (const j of JUEGOS) {
+      const req=http.expectOne({url:j.id===original.id?url+'/'+j.id:url,method:j.id===original.id?'PUT':'POST'});
+      expect(req.request.body.stock).toBe(10);req.flush({...j});
+    }
+    http.expectOne({url,method:'GET'}).flush([...JUEGOS,personalizado]);
+    expect(c.juegos().length).toBe(13);expect(c.juegos()).toContain(personalizado);
+    expect(c.juegos().some(j=>j.id==='pictionary')).toBeTrue();
+    expect(c.guardando()).toBeFalse();expect(c.mensaje()).toContain('12 juegos');
+  });
+  it('informa una restauración parcial y detiene las escrituras al fallar', () => {
+    const f=crear(),c=f.componentInstance;http.expectOne(url).flush([]);
+    c.solicitarRestauracion();c.restaurarEjemplos();http.expectOne(url).flush([]);
+    http.expectOne(url).flush({...JUEGOS[0]});
+    http.expectOne(url).flush({}, {status:500,statusText:'Error'});
+    http.expectNone(url);expect(c.error()).toContain('cambios parciales');
+    expect(c.mensaje()).toBe('');expect(c.guardando()).toBeFalse();expect(c.cargado()).toBeFalse();
+  });
+  it('rechaza restaurar si se pierde el rol administrador', () => {
+    const f=crear(),c=f.componentInstance;http.expectOne(url).flush([]);
+    c.solicitarRestauracion();esAdmin.set(false);c.restaurarEjemplos();
+    http.expectNone(url);expect(c.error()).toContain('Solo el administrador');
+  });
+
 });
