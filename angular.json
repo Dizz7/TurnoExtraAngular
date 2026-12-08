@@ -66,15 +66,18 @@
               "buildTarget": "turno-extra-angular:build:development"
             }
           },
-          "defaultConfiguration": "development"
+          "defaultConfiguration": "development",
+          "options": {
+            "proxyConfig": "proxy.conf.json"
+          }
         },
-       "test": {
+        "test": {
           "builder": "@angular/build:unit-test",
           "options": {
             "runner": "karma"
           }
+        }
       }
     }
   }
-}
 }

@@ -15,7 +15,7 @@ El proyecto nació en la Experiencia 1 con HTML5, CSS3, Bootstrap y JavaScript. 
 
 La entrega de Semana 7 incorpora consumo HTTP mediante servicios Angular: estadísticas desde un JSON local, una agenda de eventos desde un JSON remoto en GitHub Pages y conversión informativa de CLP a USD con la API de indicadores.cl. Incluye estados de carga, errores recuperables, validación de respuestas y pruebas HTTP. Se conservan los formularios reactivos, las cuentas y roles, el carrito, el pago simulado y el diseño responsive de las semanas anteriores.
 
-**Estado actual:** Semana 7 completada. Semana 8, tarjeta 1: catálogo persistente y API JSON Server preparados. La conexión CRUD desde Angular y Docker Compose corresponden a las siguientes tarjetas. La última suite Angular verificada contiene 100 pruebas aprobadas.
+**Estado actual:** Semana 7 completada. Semana 8, tarjetas 1 y 2: API JSON Server, servicio CRUD Angular y proxy local preparados. La conexión de las pantallas y Docker Compose corresponden a las siguientes tarjetas. La última suite Angular verificada contiene 116 pruebas aprobadas.
 
 ## Tecnologías y herramientas
 
@@ -219,7 +219,7 @@ npm run build -- --base-href /TurnoExtraAngular/
 
 ## Pruebas
 
-La suite utiliza **Jasmine y Karma** e incluye **100 pruebas** (validación de Semana 7):
+La suite utiliza **Jasmine y Karma** e incluye **116 pruebas** (validación de Semana 8, tarjeta 2):
 
 | Área | Pruebas |
 | --- | ---: |
@@ -240,7 +240,8 @@ La suite utiliza **Jasmine y Karma** e incluye **100 pruebas** (validación de S
 | Estadísticas desde JSON local | 9 |
 | Agenda desde JSON remoto | 11 |
 | Conversión mediante API externa | 11 |
-| **Total** | **100** |
+| Servicio CRUD de juegos | 16 |
+| **Total** | **116** |
 
 Se comprueban, entre otros casos, las validaciones del registro, el acceso a los 12 juegos mediante sus rutas, la actualización al cambiar de identificador, los juegos inexistentes, los productos agotados y la conservación del contador al volver al catálogo.
 
@@ -575,3 +576,55 @@ La instalación informó avisos de seguridad en dependencias de las herramientas
 Angular, Karma y Compodoc. Se registraron para revisión; no se ejecutó
 `npm audit fix --force` ni se cambiaron versiones principales automáticamente.
 Docker y la conexión CRUD desde Angular aún no forman parte de esta tarjeta.
+
+
+## Semana 8 — Tarjeta 2: servicio CRUD Angular y proxy
+
+`src/app/services/juegos-api.ts` implementa `JuegosApi` con HttpClient y Observables:
+`listar`, `porId`, `crear`, `actualizar`, `actualizarStock` y `eliminar`.
+`NuevoJuego` requiere un identificador de texto único (por ejemplo `nuevo-juego`);
+`DatosJuego` contiene todos los campos editables y excluye el identificador.
+PUT conserva el identificador de la ruta; PATCH envía únicamente `{ stock }`.
+
+Las respuestas se validan antes de entregarlas al consumidor: campos obligatorios,
+categoría conocida, precios CLP enteros no negativos, stock entero entre 0 y 9999,
+identificadores válidos y únicos e imágenes relativas de `img/juegos/`.
+Las consultas individuales y escrituras comprueban que el ID devuelto coincida.
+Los errores HTTP (incluidos 404 y fallos de conexión) se propagan para que la vista
+muestre el mensaje adecuado y permita reintentar. No se reintentan automáticamente
+las escrituras ni se sustituye un fallo por datos estáticos.
+
+La URL del servicio es `/api/juegos`. `angular.json` configura `proxy.conf.json`:
+Angular reenvía `/api/**` a `http://127.0.0.1:3000`, quitando el prefijo `/api`.
+Esto evita fijar la dirección del backend en cada componente. La configuración
+NGINX equivalente se implementará al dockerizar; GitHub Pages no ejecuta este proxy.
+
+Terminal 1:
+
+```bash
+npm run api
+```
+
+Terminal 2:
+
+```bash
+npm start
+```
+
+Con ambos procesos iniciados, comprobar:
+
+```bash
+curl http://localhost:4200/api/juegos
+curl http://localhost:4200/api/juegos/wingspan
+```
+
+Reiniciar `npm start` si estaba abierto al cambiar la configuración del proxy.
+Las pantallas todavía utilizan el servicio `Catalogo` en memoria; la integración
+administrativa corresponde a la tarjeta 3 y catálogo/carrito a la tarjeta 4.
+El adaptador HTTP no sustituye las validaciones de formularios ni la autorización
+que se comprobará en la interfaz. JSON Server sigue siendo un backend educativo.
+
+Validación del 8 de diciembre de 2026: **116/116 pruebas Jasmine/Karma aprobadas**,
+incluidas 16 del servicio CRUD (métodos, rutas, cuerpos, formato y errores).
+También se comprobaron GET del listado y detalle contra JSON Server real a través
+del proxy Angular, usando el puerto 4207 para no interferir con el desarrollo habitual.

@@ -20,3 +20,9 @@ export interface Juego {
   /** Unidades disponibles para agregar al carrito o comprar. */
   stock: number;
 }
+
+/** Datos de creación: se proporciona un identificador de texto único y estable. */
+export type NuevoJuego = Juego;
+
+/** Datos completos editables; el identificador existente no cambia mediante PUT. */
+export type DatosJuego = Omit<Juego, 'id'>;
