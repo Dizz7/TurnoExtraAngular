@@ -1,3 +1,4 @@
+import { juegosDePrueba } from '../../testing/juegos-pruebas';
 import { provideHttpClient } from '@angular/common/http';
 import { cuentasDePrueba } from '../../testing/almacen-pruebas';
 import { Auth } from '../../services/auth';
@@ -10,7 +11,7 @@ import { JUEGOS } from '../../data/juegos';
 import { CarritoDemo } from '../../services/carrito-demo';
 
 describe('DetalleJuego', () => {
-  beforeEach(async () => { TestBed.configureTestingModule({ providers: [provideHttpClient(), provideRouter(routes), ...cuentasDePrueba()] }); await TestBed.inject(Auth).preparado; });
+  beforeEach(async () => { TestBed.configureTestingModule({ providers: [juegosDePrueba(), provideHttpClient(), provideRouter(routes), ...cuentasDePrueba()] }); await TestBed.inject(Auth).preparado; });
 
   it('muestra cada juego al abrir su URL directamente', async () => {
     const harness = await RouterTestingHarness.create();

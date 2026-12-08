@@ -1,3 +1,4 @@
+import { juegosDePrueba } from '../../testing/juegos-pruebas';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
@@ -9,7 +10,7 @@ import { cuentasDePrueba } from '../../testing/almacen-pruebas';
 describe('Búsqueda independiente del catálogo', () => {
   let h: RouterTestingHarness, c: Categoria;
   beforeEach(async () => {
-    TestBed.configureTestingModule({ providers: [provideRouter(routes), ...cuentasDePrueba()] });
+    TestBed.configureTestingModule({ providers: [juegosDePrueba(), provideRouter(routes), ...cuentasDePrueba()] });
     await TestBed.inject(Auth).preparado;
     h = await RouterTestingHarness.create();
     c = await h.navigateByUrl('/estrategia', Categoria);

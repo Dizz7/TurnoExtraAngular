@@ -1,13 +1,18 @@
 <section class="account-page"><h1>Tu carrito</h1>
+@if (carrito.compraEnCurso()) { <p role="status">Hay una compra en proceso. Espera antes de modificar el carrito.</p> }
+@if (catalogo.cargando()) { <p role="status">Verificando precios y disponibilidad…</p> }
+@if (catalogo.error()) { <p role="alert">{{ catalogo.error() }}</p> }
+@if (aviso()) { <p class="notice" role="status">{{ aviso() }}</p> }
+<button class="btn-secondary" (click)="actualizar()" [disabled]="catalogo.cargando() || carrito.compraEnCurso()">Actualizar carrito</button>
 @if(carrito.lineas().length) {
 @for(linea of carrito.lineas(); track linea.juego.id) {
 <div class="product-row"><img [src]="linea.juego.imagen" [alt]="linea.juego.nombre">
 <div class="product-copy"><a [routerLink]="['/juegos',linea.juego.id]">{{linea.juego.nombre}}</a><p>{{precio(linea.juego.precio)}} por unidad</p></div>
-<div class="quantity"><button type="button" class="btn-secondary" [disabled]="linea.cantidad <= 1" [attr.aria-label]="'Quitar una unidad de '+linea.juego.nombre" (click)="carrito.cambiar(linea.juego.id,linea.cantidad-1)">−</button><span>{{linea.cantidad}}</span><button type="button" class="btn-secondary" [disabled]="linea.cantidad >= linea.juego.stock" [attr.aria-label]="'Añadir una unidad de '+linea.juego.nombre" (click)="carrito.cambiar(linea.juego.id,linea.cantidad+1)">+</button></div>
-<strong>{{precio(linea.cantidad*linea.juego.precio)}}</strong><button type="button" class="btn-secondary" [attr.aria-label]="'Eliminar '+linea.juego.nombre" (click)="carrito.quitar(linea.juego.id)">Eliminar</button></div>
+<div class="quantity"><button type="button" class="btn-secondary" [disabled]="carrito.compraEnCurso() || linea.cantidad <= 1" [attr.aria-label]="'Quitar una unidad de '+linea.juego.nombre" (click)="carrito.cambiar(linea.juego.id,linea.cantidad-1)">−</button><span>{{linea.cantidad}}</span><button type="button" class="btn-secondary" [disabled]="carrito.compraEnCurso() || linea.cantidad >= linea.juego.stock" [attr.aria-label]="'Añadir una unidad de '+linea.juego.nombre" (click)="carrito.cambiar(linea.juego.id,linea.cantidad+1)">+</button></div>
+<strong>{{precio(linea.cantidad*linea.juego.precio)}}</strong><button type="button" class="btn-secondary" [attr.aria-label]="'Eliminar '+linea.juego.nombre" [disabled]="carrito.compraEnCurso()" (click)="carrito.quitar(linea.juego.id)">Eliminar</button></div>
 }
 <p class="total" aria-live="polite">Total: {{precio(carrito.total())}}</p>
-<div class="actions"><a class="btn-primary" routerLink="/pago">{{auth.usuario() ? 'Continuar al pago simulado' : 'Iniciar sesión para comprar'}}</a><button class="btn-secondary" (click)="carrito.vaciar()">Vaciar carrito</button></div>
+<div class="actions"><a class="btn-primary" routerLink="/pago">{{auth.usuario() ? 'Continuar al pago simulado' : 'Iniciar sesión para comprar'}}</a><button class="btn-secondary" [disabled]="carrito.compraEnCurso()" (click)="carrito.vaciar()">Vaciar carrito</button></div>
 } @else { <p class="notice">Tu carrito está vacío. Encuentra tu próxima partida en el catálogo.</p> }
 <div class="actions"><a routerLink="/estrategia">Seguir explorando juegos</a></div>
 </section>

@@ -43,7 +43,7 @@ export class Categoria implements OnInit {
       .toLowerCase();
   }
   /** Inventario compartido con disponibilidad actualizada durante la navegación. */
-  private readonly catalogo = inject(Catalogo);
+  readonly catalogo = inject(Catalogo);
   /** Identificador reactivo de la categoría actual. */
   private readonly id = signal<CategoriaId>('estrategia');
   /** Ciclo de vida usado para liberar la suscripción a datos de ruta. */
@@ -68,7 +68,13 @@ export class Categoria implements OnInit {
       this.categoria = CATEGORIAS[id];
       this.id.set(id);
       this.busqueda = '';
+      void this.recargar();
     });
+  }
+
+  /** Reintenta la fuente remota y deja el mensaje de error en el servicio. */
+  async recargar(): Promise<void> {
+    try { await this.catalogo.cargar(); } catch { /* La plantilla presenta el error del servicio. */ }
   }
 
   /** Estado compartido del carrito temporal de la aplicación. */

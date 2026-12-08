@@ -27,6 +27,7 @@ export class CarritoDemo {
    * @param juego Producto con el precio y disponibilidad actuales.
    */
   agregar(juego: Juego): void {
+    if (this.compraEnCurso()) return;
     const actual = this.estado().find(l => l.juego.id === juego.id);
     if (juego.stock <= 0 || (actual?.cantidad ?? 0) >= juego.stock) return;
     this.estado.update(ls => actual ? ls.map(l => l.juego.id === juego.id ? { juego: {...juego}, cantidad: l.cantidad+1 } : l) : [...ls, { juego: {...juego}, cantidad: 1 }]);
@@ -38,6 +39,7 @@ export class CarritoDemo {
    * @param cantidad Nueva cantidad; los valores inválidos se ignoran.
    */
   cambiar(id: string, cantidad: number): void {
+    if (this.compraEnCurso()) return;
     const linea = this.estado().find(l => l.juego.id === id);
     if (!linea || !Number.isInteger(cantidad) || cantidad < 1 || cantidad > linea.juego.stock) return;
     this.estado.update(ls => ls.map(l => l.juego.id === id ? {...l, cantidad} : l));
@@ -46,7 +48,26 @@ export class CarritoDemo {
    * Elimina una línea y limpia el último nombre si el carrito queda vacío.
    * @param id Identificador del producto que se retirará.
    */
-  quitar(id: string): void { this.estado.update(ls => ls.filter(l => l.juego.id !== id)); if (!this.estado().length) this.ultimo.set(''); }
+  quitar(id: string): void { if (this.compraEnCurso()) return; this.estado.update(ls => ls.filter(l => l.juego.id !== id)); if (!this.estado().length) this.ultimo.set(''); }
+  /** Bloqueo compartido de compra incluso al navegar entre páginas. */
+  readonly compraEnCurso = signal(false);
+  /** Impide confirmar nuevamente una compra con escrituras de resultado incierto. */
+  readonly revisionNecesaria = signal(false);
+  /** Sincroniza precios y cantidades con el servidor; devuelve si el usuario debe revisar cambios. */
+  reconciliar(juegos: Juego[]): boolean {
+    let cambios = false;
+    const nuevas: LineaCarrito[] = [];
+    for (const linea of this.estado()) {
+      const juego = juegos.find(j => j.id === linea.juego.id);
+      if (!juego || juego.stock === 0) { cambios = true; continue; }
+      const cantidad = Math.min(linea.cantidad, juego.stock);
+      if (cantidad !== linea.cantidad || juego.precio !== linea.juego.precio) cambios = true;
+      nuevas.push({juego:{...juego},cantidad});
+    }
+    this.estado.set(nuevas);
+    if (!nuevas.length) this.ultimo.set('');
+    return cambios;
+  }
   /** Elimina todas las líneas y restablece el nombre del último juego. */
   vaciar(): void { this.estado.set([]); this.ultimo.set(''); }
 }

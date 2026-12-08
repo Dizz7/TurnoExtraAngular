@@ -1,7 +1,9 @@
-import { Component, inject, signal, effect } from '@angular/core';
+import { Component, inject, signal, DestroyRef } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { Catalogo } from '../../services/catalogo';
+import { JuegosApi } from '../../services/juegos-api';
+import { HttpErrorResponse } from '@angular/common/http';
+import { Subscription } from 'rxjs';
 import { CATEGORIAS } from '../../data/categorias';
 import type { Juego } from '../../models/juego';
 import { ConversionDivisa } from '../../components/conversion-divisa/conversion-divisa';
@@ -23,18 +25,30 @@ export class DetalleJuego {
   /** Estado compartido del carrito temporal de la aplicación. */
   readonly carrito = inject(CarritoDemo);
 
-  /** Inventario compartido con disponibilidad actualizada durante la navegación. */
-  private readonly catalogo = inject(Catalogo);
-  /** Identificador del juego leído desde el parámetro de ruta. */
-  private readonly id = signal<string | null>(null);
+  private readonly api = inject(JuegosApi);
+  private readonly destroyRef = inject(DestroyRef);
+  private id = '';
+  private consulta?: Subscription;
+  readonly cargando = signal(false);
+  readonly error = signal('');
 
-  /** Sincroniza el juego con la ruta y el inventario; libera la suscripción al destruirse. */
+  /** Sigue la ruta y cancela peticiones anteriores para evitar mostrar un juego equivocado. */
   constructor() {
-    effect(() => this.juego.set(this.catalogo.juegos().find(j => j.id === this.id())));
-    // Reutiliza la misma página incluso al navegar entre dos juegos.
     inject(ActivatedRoute).paramMap.pipe(takeUntilDestroyed()).subscribe(params => {
-      this.id.set(params.get('id'));
-      this.juego.set(this.catalogo.juegos().find(j => j.id === this.id()));
+      this.id = params.get('id') ?? '';
+      this.cargar();
+    });
+  }
+
+  /** Consulta el detalle; distingue inexistencia (404) de un fallo de conexión. */
+  cargar(): void {
+    this.consulta?.unsubscribe(); this.juego.set(undefined); this.error.set(''); this.cargando.set(true);
+    this.consulta = this.api.porId(this.id).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: juego => { this.juego.set(juego); this.cargando.set(false); },
+      error: (e: unknown) => {
+        if (!(e instanceof HttpErrorResponse && e.status === 404)) this.error.set('No pudimos consultar el juego. Inténtalo nuevamente.');
+        this.cargando.set(false);
+      },
     });
   }
 }

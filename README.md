@@ -15,7 +15,7 @@ El proyecto nació en la Experiencia 1 con HTML5, CSS3, Bootstrap y JavaScript. 
 
 La entrega de Semana 7 incorpora consumo HTTP mediante servicios Angular: estadísticas desde un JSON local, una agenda de eventos desde un JSON remoto en GitHub Pages y conversión informativa de CLP a USD con la API de indicadores.cl. Incluye estados de carga, errores recuperables, validación de respuestas y pruebas HTTP. Se conservan los formularios reactivos, las cuentas y roles, el carrito, el pago simulado y el diseño responsive de las semanas anteriores.
 
-**Estado actual:** Semana 7 completada. Semana 8, tarjetas 1 a 3: API JSON Server, servicio CRUD, proxy y mantenedor administrativo implementados. La integración del catálogo del cliente y carrito corresponde a la tarjeta 4; Docker Compose se realizará después. La última suite Angular verificada contiene 126 pruebas aprobadas.
+**Estado actual:** Semana 7 completada. Semana 8, tarjetas 1 a 4: API, CRUD administrativo, catálogo, detalle y compra simulada integrados con JSON Server. Docker Compose se realizará en la tarjeta 5. La última suite verificada contiene 133 pruebas aprobadas.
 
 ## Tecnologías y herramientas
 
@@ -58,7 +58,7 @@ Por ejemplo, `/juegos/wingspan` y `/juegos/kurruf` utilizan el mismo componente 
 
 ### Catálogo y detalle de juegos
 
-El catálogo contiene **12 juegos distribuidos en cuatro categorías**. La información se define en `data/juegos.ts` y `data/categorias.ts`, utilizando interfaces de `models/`.
+El catálogo inicial contiene **12 juegos distribuidos en cuatro categorías**. La fuente operativa es `data/db.json`, administrada por JSON Server. Los metadatos de categorías permanecen en `data/categorias.ts`; `data/juegos.ts` conserva la referencia inicial para pruebas y selección de portadas, pero ya no alimenta el catálogo del cliente.
 
 Las tarjetas muestran nombre, descripción, portada, precio en pesos chilenos, ofertas cuando corresponden y disponibilidad. Cada tarjeta incluye un enlace **«Ver detalles»** y un botón para agregar el juego al carrito de demostración.
 
@@ -129,7 +129,7 @@ Usar únicamente datos ficticios. Las cuentas se guardan en `localStorage` bajo 
 
 La recuperación muestra un código local válido por 10 minutos, de un solo uso y con máximo de cinco intentos incorrectos. No envía correo. Cambiar la contraseña de la cuenta activa cierra su sesión en esta instancia.
 
-Inventario, carrito y comprobante duran durante la navegación y se reinician al recargar. El pago no solicita datos bancarios ni integra una pasarela.
+El inventario persiste en JSON Server. El carrito y el comprobante duran durante la navegación y se reinician al recargar. El pago no solicita datos bancarios ni integra una pasarela.
 
 ### Recorrido de cuentas y compra — Semana 6
 
@@ -219,7 +219,7 @@ npm run build -- --base-href /TurnoExtraAngular/
 
 ## Pruebas
 
-La suite utiliza **Jasmine y Karma** e incluye **126 pruebas** (validación de Semana 8, tarjeta 3):
+La suite utiliza **Jasmine y Karma** e incluye **133 pruebas** (validación de Semana 8, tarjeta 4):
 
 | Área | Pruebas |
 | --- | ---: |
@@ -230,7 +230,7 @@ La suite utiliza **Jasmine y Karma** e incluye **126 pruebas** (validación de S
 | Precios y descuentos | 2 |
 | Carrito de demostración | 1 |
 | Cuentas y permisos | 8 |
-| Compra, inventario y envío de pago | 7 |
+| Compra, inventario REST y envío de pago | 11 |
 | Guards de rutas | 3 |
 | Envío de recuperación | 1 |
 | Reglas compartidas de cuenta | 9 |
@@ -242,7 +242,8 @@ La suite utiliza **Jasmine y Karma** e incluye **126 pruebas** (validación de S
 | Conversión mediante API externa | 11 |
 | Servicio CRUD de juegos | 16 |
 | Mantenedor administrativo REST | 10 |
-| **Total** | **126** |
+| Detalle HTTP: carga, error, 404 y cancelación | 3 |
+| **Total** | **133** |
 
 Se comprueban, entre otros casos, las validaciones del registro, el acceso a los 12 juegos mediante sus rutas, la actualización al cambiar de identificador, los juegos inexistentes, los productos agotados y la conservación del contador al volver al catálogo.
 
@@ -649,8 +650,7 @@ Esta comprobación frontend no constituye autorización de un backend de producc
 
 Para revisar, ejecutar `npm run api` y `npm start` en terminales separadas, entrar con
 la cuenta demo administradora y abrir Administrar. Los cambios se escriben en `data/db.json`.
-**El catálogo del cliente y el carrito todavía usan el inventario temporal anterior**;
-no reflejarán estas modificaciones hasta completar la tarjeta 4. El antiguo editor
+**Actualización de tarjeta 4:** el catálogo y el carrito ya consultan la API y reflejan los cambios al cargar o actualizar sus vistas. El antiguo editor
 administrativo de stock en memoria fue reemplazado por el mantenedor persistente.
 
 Validación del 8 de diciembre de 2026: 126/126 pruebas Jasmine/Karma exitosas (10 nuevas
@@ -660,3 +660,42 @@ Se creó, editó y eliminó un registro temporal desde el navegador y se comprob
 persistencia en db.json; al terminar, el archivo conserva los 12 juegos originales.
 Compilación de producción y Compodoc generados correctamente. Continúa la advertencia
 de tamaño del paquete inicial (793,05 kB frente al aviso de 500 kB).
+
+
+## Semana 8 — Tarjeta 4: catálogo, detalle y compra con la API
+
+`Catalogo` carga el listado desde JSON Server, expone carga y error y comparte una
+consulta pendiente entre consumidores. Cada cambio de categoría vuelve a consultar;
+el buscador, las tarjetas, los descuentos y las imágenes mantienen su funcionamiento.
+Una fuente vacía se distingue de un fallo de conexión, sin datos estáticos de reemplazo.
+`DetalleJuego` consulta por ID, cancela peticiones al cambiar de ruta o salir y distingue
+404 de errores recuperables. La conversión de divisas sigue siendo informativa.
+
+Al entrar al carrito o pulsar «Actualizar carrito» se consultan precios y disponibilidad.
+Los juegos eliminados o agotados se retiran, las cantidades superiores al stock se reducen
+y los precios se actualizan con aviso. Un fallo de red conserva las líneas anteriores.
+El pago vuelve a consultar antes de escribir; si cambia un precio o cantidad, retira la
+aceptación y pide revisar y confirmar nuevamente. No realiza cobros reales.
+
+El stock se descuenta mediante PATCH secuenciales. Solo después de completar todas las
+respuestas se genera el comprobante y se vacía el carrito. Un bloqueo compartido evita
+pagos simultáneos durante la navegación. No hay reintento automático de escrituras.
+Si falla una escritura, puede haber cambios parciales o una respuesta perdida: no se
+emite comprobante y se bloquean nuevos pagos en esa instancia de la aplicación. El
+administrador debe revisar el archivo y corregir el inventario antes de reiniciar la
+sesión de demostración. Recargar la página elimina el bloqueo y el carrito en memoria.
+JSON Server no ofrece transacciones, reservas ni control de concurrencia entre navegadores;
+este flujo educativo no garantiza compras simultáneas como un backend de producción.
+
+Para ejecutar la aplicación completa se necesitan `npm run api` y `npm start` en
+terminales separadas. GitHub Pages solo sirve archivos estáticos y no puede ejecutar
+JSON Server ni el proxy `/api`; la demostración CRUD se realiza localmente y después
+con Docker Compose. No se mantiene una copia ficticia de respaldo para ocultar ese límite.
+
+Verificación del 8 de diciembre de 2026: **133/133 pruebas exitosas**, incluidas carga
+HTTP, búsqueda y navegación, reintentos, cancelación, precios modificados, juegos
+eliminados, stock reducido y escrituras parcialmente fallidas. Se completó una compra
+simulada desde el navegador con un juego temporal: stock persistido de 3 a 2, comprobante
+visible y carrito vacío. El registro temporal se eliminó y los 12 juegos iniciales
+quedaron intactos. La suite usa respuestas HTTP controladas; la compra anterior se probó
+contra JSON Server real.

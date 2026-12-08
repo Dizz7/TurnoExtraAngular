@@ -1,4 +1,8 @@
-@if (juego(); as juego) {
+@if (cargando()) {
+  <section class="detail-page"><p role="status">Cargando juego…</p></section>
+} @else if (error()) {
+  <section class="detail-page"><p role="alert">{{ error() }}</p><button class="btn-secondary" (click)="cargar()">Reintentar</button></section>
+} @else if (juego(); as juego) {
   <section class="detail-page" aria-labelledby="game-title">
     <nav class="detail-breadcrumb" aria-label="Ruta de navegación">
       <a routerLink="/">Inicio</a><span aria-hidden="true"> / </span>

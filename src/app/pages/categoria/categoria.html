@@ -33,6 +33,9 @@
     <p *ngIf="ultimoJuegoAgregado">¡{{ ultimoJuegoAgregado }} agregado al carrito!</p>
   </div>
 
+  @if (catalogo.cargando()) { <p role="status">Cargando juegos…</p> }
+  @if (catalogo.error()) { <p role="alert">{{ catalogo.error() }}</p><button class="btn-secondary" (click)="recargar()">Reintentar catálogo</button> }
+
   <!-- ngModel independiente: no pertenece a ningún formulario reactivo. -->
   <div class="catalog-search">
     <label for="buscar-juegos">Buscar en esta categoría</label>
@@ -71,7 +74,7 @@
   }
 
   <!-- Mensaje si no existen juegos -->
-  <p *ngIf="juegos.length === 0">Aún no hay juegos publicados en esta categoría.</p>
+  <p *ngIf="!catalogo.cargando() && !catalogo.error() && juegos.length === 0">Aún no hay juegos publicados en esta categoría.</p>
 
   <!-- Regresar al inicio -->
   <div class="back-navigation">
