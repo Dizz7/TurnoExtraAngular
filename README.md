@@ -9,13 +9,15 @@ Proyecto académico desarrollado para la asignatura **Desarrollo Full Stack II (
 
 ## Descripción
 
-**TurnoExtra** es una tienda ficticia de juegos de mesa que permite explorar categorías, consultar el detalle de cada juego y registrarse, iniciar sesión, editar su perfil y realizar compras simuladas. El administrador también puede gestionar el stock.
+**TurnoExtra** es una tienda ficticia de juegos de mesa que permite explorar categorías, consultar el detalle de cada juego y registrarse, iniciar sesión, editar su perfil y realizar compras simuladas. El administrador puede crear, editar y eliminar juegos, gestionar stock y restaurar los datos de ejemplo.
 
 El proyecto nació en la Experiencia 1 con HTML5, CSS3, Bootstrap y JavaScript. Durante la Experiencia 2 se migró a Angular, organizando la interfaz mediante componentes reutilizables, modelos TypeScript y navegación con Angular Router.
 
 La entrega de Semana 7 incorpora consumo HTTP mediante servicios Angular: estadísticas desde un JSON local, una agenda de eventos desde un JSON remoto en GitHub Pages y conversión informativa de CLP a USD con la API de indicadores.cl. Incluye estados de carga, errores recuperables, validación de respuestas y pruebas HTTP. Se conservan los formularios reactivos, las cuentas y roles, el carrito, el pago simulado y el diseño responsive de las semanas anteriores.
 
-**Estado actual:** Semana 7 completada. Semana 8, tarjetas 1 a 5: API, CRUD administrativo, catálogo, detalle y compra simulada integrados con JSON Server, con ejecución local mediante Docker Compose. La última suite verificada contiene 137 pruebas aprobadas.
+**Estado actual:** Semana 8, implementación y revisión funcional completadas (tarjetas 1 a 6): API, CRUD administrativo, catálogo, detalle y compra simulada integrados con JSON Server, con ejecución local mediante Docker Compose. La última suite verificada contiene 137 pruebas aprobadas.
+
+La Semana 8 incorpora un backend educativo JSON Server 0.17.4, operaciones CRUD persistentes y ejecución local con Docker Compose. Consulta [la guía de entrega](ENTREGA_SEMANA_8.md) para iniciar el proyecto y preparar los enlaces del AVA.
 
 ## Tecnologías y herramientas
 
@@ -27,6 +29,7 @@ La entrega de Semana 7 incorpora consumo HTTP mediante servicios Angular: estad�
 - JSDoc y Compodoc 2.0.0 para documentación técnica.
 - Jasmine, Karma y utilidades de pruebas de Angular.
 - Node.js 24 y npm.
+- JSON Server 0.17.4, Docker Compose y NGINX.
 - Git, GitHub, GitHub Actions y GitHub Pages.
 - Trello para organizar actividades y Visual Studio Code para desarrollo.
 
@@ -51,7 +54,7 @@ Angular Router permite cambiar de página sin recargar la aplicación completa.
 | `/perfil` | Edición de perfil; requiere sesión |
 | `/carrito` | Productos, cantidades y total |
 | `/pago` | Compra simulada; requiere sesión |
-| `/admin` | Gestión de stock y estadísticas ficticias desde JSON local; exclusivo de administradores |
+| `/admin` | CRUD de juegos, restauración de ejemplos y estadísticas ficticias; exclusivo de administradores |
 | `/sin-acceso` | Mensaje de acceso restringido |
 
 Por ejemplo, `/juegos/wingspan` y `/juegos/kurruf` utilizan el mismo componente y muestran información distinta según el identificador de la URL. Un identificador de juego desconocido muestra **«Juego no encontrado»** con un enlace al inicio. Las demás rutas desconocidas redirigen al inicio.
@@ -121,9 +124,9 @@ El registro crea cuentas cliente en este navegador, impide duplicar correo o nom
 | Rol | Correo | Contraseña inicial | Privilegios |
 | --- | --- | --- | --- |
 | Cliente | cliente@turnoextra.demo | Cliente123 | Editar su perfil y realizar compras simuladas |
-| Administrador | admin@turnoextra.demo | Admin123 | Lo anterior, además de actualizar stock en `/admin` |
+| Administrador | admin@turnoextra.demo | Admin123 | Lo anterior, además del CRUD y restauración del catálogo en `/admin` |
 
-Las cuentas iniciales se crean en el primer uso. Las nuevas cuentas siempre son clientes; el perfil no puede cambiar el rol. Los guards comprueban el acceso incluso mediante URL directa y el servicio de catálogo comprueba el permiso al modificar stock.
+Las cuentas iniciales se crean en el primer uso. Las nuevas cuentas siempre son clientes; el perfil no puede cambiar el rol. Los guards comprueban el acceso incluso mediante URL directa y el panel administrativo vuelve a comprobar el rol antes de modificar el catálogo. JSON Server no implementa autorización propia.
 
 Usar únicamente datos ficticios. Las cuentas se guardan en `localStorage` bajo `turnoextra.cuentas.v1`; la sesión usa `sessionStorage` bajo `turnoextra.sesion.v1`. Las contraseñas se derivan con PBKDF2/SHA-256, sal aleatoria y 100.000 iteraciones, sin guardarlas como texto legible. Es una simulación frontend: almacenamiento y permisos son manipulables desde el navegador y no sustituyen la autenticación ni autorización de un servidor.
 
@@ -175,7 +178,7 @@ Se mantiene Bootstrap para la cuadrícula y la navegación responsive. En Semana
 - [x] Completar 100 pruebas y actualizar JSDoc, Compodoc y README.
 - [x] Completar el cierre de Git, Trello y preparación de entrega (tarjeta 6).
 - [x] Preparar JSON Server para Semana 8 (realizado como tarjeta 1 de Semana 8).
-- [ ] Integrar las operaciones CRUD desde Angular y Docker Compose durante Semana 8.
+- [x] Integrar las operaciones CRUD desde Angular y Docker Compose durante Semana 8.
 
 ## Instalación y ejecución
 
@@ -197,11 +200,19 @@ npm ci
 
 ### Ejecutar en desarrollo
 
+En una terminal:
+
+```bash
+npm run api
+```
+
+En otra terminal:
+
 ```bash
 npm start
 ```
 
-Abrir [http://localhost:4200/](http://localhost:4200/).
+Abrir [http://localhost:4200/](http://localhost:4200/). Se necesitan ambos procesos para el catálogo y las compras. Alternativamente, con Docker Desktop iniciado, ejecutar `docker compose up --build -d --wait` y abrir http://localhost:8080; no iniciar simultáneamente la API de desarrollo.
 
 ### Compilar para producción
 
@@ -219,7 +230,7 @@ npm run build -- --base-href /TurnoExtraAngular/
 
 ## Pruebas
 
-La suite utiliza **Jasmine y Karma** e incluye **133 pruebas** (validación de Semana 8, tarjeta 4):
+La suite utiliza **Jasmine y Karma** e incluye **137 pruebas** (validación de Semana 8, tarjeta 6):
 
 | Área | Pruebas |
 | --- | ---: |
@@ -241,9 +252,9 @@ La suite utiliza **Jasmine y Karma** e incluye **133 pruebas** (validación de S
 | Agenda desde JSON remoto | 11 |
 | Conversión mediante API externa | 11 |
 | Servicio CRUD de juegos | 16 |
-| Mantenedor administrativo REST | 10 |
+| Mantenedor administrativo REST y restauración | 14 |
 | Detalle HTTP: carga, error, 404 y cancelación | 3 |
-| **Total** | **133** |
+| **Total** | **137** |
 
 Se comprueban, entre otros casos, las validaciones del registro, el acceso a los 12 juegos mediante sus rutas, la actualización al cambiar de identificador, los juegos inexistentes, los productos agotados y la conservación del contador al volver al catálogo.
 
@@ -391,13 +402,15 @@ El workflow actual **no ejecuta las pruebas automáticamente**; deben ejecutarse
 - **Repositorio:** [Dizz7/TurnoExtraAngular](https://github.com/Dizz7/TurnoExtraAngular)
 - **Sitio del proyecto:** [TurnoExtra en GitHub Pages](https://dizz7.github.io/TurnoExtraAngular/)
 
-Las mejoras locales de esta entrega estarán disponibles en el sitio una vez subidas a `main` y completado correctamente el workflow. La validación local no confirma que la versión pública ya contenga estos cambios.
+**Límite de GitHub Pages en Semana 8:** publica únicamente la interfaz estática. No ejecuta JSON Server, Docker ni el proxy `/api`; por tanto, no permite demostrar allí el catálogo REST, el CRUD o la compra completa. La entrega funcional se ejecuta localmente con Docker Compose. Publicarla completa requeriría alojar el backend y configurar su dirección. No se ha verificado ni actualizado el sitio público durante esta preparación.
 
 ## Alcance y estado
 
-**Semana 7 — consumo de JSON local, JSON remoto y API externa implementado.**
+**Semana 8 — CRUD persistente, Docker Compose y restauración implementados.**
 
-La aplicación es una demostración frontend con cuentas locales y dos roles. No tiene backend propio, base de datos remota, correo real ni pasarela de pago. Consulta estadísticas ficticias locales, eventos ficticios remotos y una API externa de divisas. Las pruebas y documentación de la tarjeta 5 están verificadas y el cierre de la tarjeta 6 está completado. JSON Server ya está preparado como tarjeta 1 de Semana 8; quedan la integración Angular y Docker Compose. Los resultados de Semana 6 se conservan como antecedentes históricos.
+La aplicación utiliza JSON Server como backend educativo para juegos; conserva cuentas y roles locales, estadísticas y eventos ficticios y conversión externa de divisas. No tiene autenticación de servidor, transacciones de compra, correo real ni pasarela de pago. El stock se persiste en `data/db.json`; el carrito dura durante la navegación. La revisión automatizada aprobó 137 pruebas y el usuario confirmó el funcionamiento para cerrar la tarjeta 6. Los apartados siguientes de semanas anteriores se conservan como antecedentes históricos.
+
+La documentación y el paquete fuente se preparan en la tarjeta 7. El video, los enlaces finales de Git/Trello y el envío al AVA quedan a cargo del estudiante; generar el ZIP no realiza esos envíos.
 
 Las tareas del proyecto se organizan mediante Trello y el control de versiones se realiza con Git y GitHub.
 
@@ -405,7 +418,7 @@ Las tareas del proyecto se organizan mediante Trello y el control de versiones s
 
 **Daniel Alarcón**\
 Duoc UC — Desarrollo Full Stack II (DSY2202)\
-Experiencia 3 — Semana 7\
+Experiencia 3 — Semana 8\
 2026
 
 ## Semana 7 — Consumo de JSON y APIs
@@ -540,8 +553,7 @@ npm run api
 
 La API escucha en `http://127.0.0.1:3000`; detener con Ctrl+C.
 En otra terminal se puede iniciar Angular con `npm start`.
-**En esta tarjeta Angular todavía utiliza su catálogo TypeScript en memoria**:
-los cambios de la API se integrarán con las pantallas en las tarjetas siguientes.
+**Antecedente de tarjeta 1:** entonces Angular utilizaba el catálogo en memoria. En la versión actual, catálogo, detalle, administración y compra consultan JSON Server.
 
 | Método | Endpoint | Operación |
 | --- | --- | --- |
@@ -599,7 +611,7 @@ las escrituras ni se sustituye un fallo por datos estáticos.
 La URL del servicio es `/api/juegos`. `angular.json` configura `proxy.conf.json`:
 Angular reenvía `/api/**` a `http://127.0.0.1:3000`, quitando el prefijo `/api`.
 Esto evita fijar la dirección del backend en cada componente. La configuración
-NGINX equivalente se implementará al dockerizar; GitHub Pages no ejecuta este proxy.
+NGINX equivalente está implementada en `docker/nginx.conf`; GitHub Pages no ejecuta este proxy.
 
 Terminal 1:
 
@@ -621,8 +633,7 @@ curl http://localhost:4200/api/juegos/wingspan
 ```
 
 Reiniciar `npm start` si estaba abierto al cambiar la configuración del proxy.
-Las pantallas todavía utilizan el servicio `Catalogo` en memoria; la integración
-administrativa corresponde a la tarjeta 3 y catálogo/carrito a la tarjeta 4.
+La integración administrativa se completó en la tarjeta 3 y catálogo/carrito en la tarjeta 4.
 El adaptador HTTP no sustituye las validaciones de formularios ni la autorización
 que se comprobará en la interfaz. JSON Server sigue siendo un backend educativo.
 
@@ -776,3 +787,24 @@ recargar y revisar antes de reintentar. No es una recuperación automática ante
 Verificado el 8 de diciembre de 2026: **137/137 pruebas Jasmine/Karma aprobadas**,
 con cuatro casos nuevos de restauración. Compilación Docker correcta y restauración real
 desde el panel administrativo comprobada: Pictionary recuperado y 12 juegos persistidos.
+
+
+## Semana 8 — Cierre de revisión y preparación de entrega
+
+La tarjeta 6 volvió a ejecutar la suite completa: **137/137 pruebas exitosas** con
+Jasmine/Karma en Chrome integrado. Se verificaron catálogo, carrito, pago y panel
+administrativo a 390, 768 y 1280 píxeles sin desbordamiento horizontal; menú móvil y
+Escape con retorno de foco; acceso al pago mediante login y rechazo del cliente en
+`/admin`. Una compra real contra JSON Server con un juego temporal generó comprobante,
+vació el carrito y descontó stock de 3 a 2. El stock persistió después de recrear ambos
+contenedores. El registro temporal se eliminó conservando el catálogo previo.
+
+Durante la prueba de desconexión se ajustó NGINX a 5 segundos para establecer conexión
+y 10 segundos entre operaciones de lectura/escritura, sin reintento del proxy. Su
+configuración y la construcción Docker fueron validadas. La última comprobación visual
+de desconexión/reintento se interrumpió; el usuario confirmó el funcionamiento general
+para continuar. No se presenta esa comprobación interrumpida como evidencia completada.
+
+La preparación de la tarjeta 7 incluye esta actualización, generación de Compodoc y
+un ZIP de fuentes con datos, configuraciones Docker y lockfiles. Consultar
+[ENTREGA_SEMANA_8.md](ENTREGA_SEMANA_8.md) para la ejecución y los pendientes de entrega.
