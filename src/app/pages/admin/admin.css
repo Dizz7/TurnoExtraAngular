@@ -1,0 +1,7 @@
+fieldset { border: 0; padding: 0; min-width: 0; }
+select { width: 100%; padding: 12px; border: 2px solid var(--sage); border-radius: 12px; background: white; color: var(--dark); }
+select:focus { outline: 3px solid var(--yellow); }
+.hint { font-size: .85rem; margin-top: .35rem; }
+.product-copy { overflow-wrap: anywhere; min-width: 0; }
+.notice button { margin: .5rem .5rem 0 0; }
+@media (max-width: 600px) { .account-card { padding: 18px; } .product-row { flex-wrap: wrap; } }

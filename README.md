@@ -15,7 +15,7 @@ El proyecto nació en la Experiencia 1 con HTML5, CSS3, Bootstrap y JavaScript. 
 
 La entrega de Semana 7 incorpora consumo HTTP mediante servicios Angular: estadísticas desde un JSON local, una agenda de eventos desde un JSON remoto en GitHub Pages y conversión informativa de CLP a USD con la API de indicadores.cl. Incluye estados de carga, errores recuperables, validación de respuestas y pruebas HTTP. Se conservan los formularios reactivos, las cuentas y roles, el carrito, el pago simulado y el diseño responsive de las semanas anteriores.
 
-**Estado actual:** Semana 7 completada. Semana 8, tarjetas 1 y 2: API JSON Server, servicio CRUD Angular y proxy local preparados. La conexión de las pantallas y Docker Compose corresponden a las siguientes tarjetas. La última suite Angular verificada contiene 116 pruebas aprobadas.
+**Estado actual:** Semana 7 completada. Semana 8, tarjetas 1 a 3: API JSON Server, servicio CRUD, proxy y mantenedor administrativo implementados. La integración del catálogo del cliente y carrito corresponde a la tarjeta 4; Docker Compose se realizará después. La última suite Angular verificada contiene 126 pruebas aprobadas.
 
 ## Tecnologías y herramientas
 
@@ -219,7 +219,7 @@ npm run build -- --base-href /TurnoExtraAngular/
 
 ## Pruebas
 
-La suite utiliza **Jasmine y Karma** e incluye **116 pruebas** (validación de Semana 8, tarjeta 2):
+La suite utiliza **Jasmine y Karma** e incluye **126 pruebas** (validación de Semana 8, tarjeta 3):
 
 | Área | Pruebas |
 | --- | ---: |
@@ -241,7 +241,8 @@ La suite utiliza **Jasmine y Karma** e incluye **116 pruebas** (validación de S
 | Agenda desde JSON remoto | 11 |
 | Conversión mediante API externa | 11 |
 | Servicio CRUD de juegos | 16 |
-| **Total** | **116** |
+| Mantenedor administrativo REST | 10 |
+| **Total** | **126** |
 
 Se comprueban, entre otros casos, las validaciones del registro, el acceso a los 12 juegos mediante sus rutas, la actualización al cambiar de identificador, los juegos inexistentes, los productos agotados y la conservación del contador al volver al catálogo.
 
@@ -628,3 +629,34 @@ Validación del 8 de diciembre de 2026: **116/116 pruebas Jasmine/Karma aprobada
 incluidas 16 del servicio CRUD (métodos, rutas, cuerpos, formato y errores).
 También se comprobaron GET del listado y detalle contra JSON Server real a través
 del proxy Angular, usando el puerto 4207 para no interferir con el desarrollo habitual.
+
+
+## Semana 8 — Tarjeta 3: mantenedor administrativo REST
+
+La ruta protegida `/admin` lista juegos de JSON Server y permite crearlos (POST),
+editar todos sus campos (PUT) y eliminarlos (DELETE), conservando el panel de estadísticas.
+El formulario valida identificador único con letras minúsculas, números y guiones;
+nombre y descripción no vacíos; categoría conocida; precios CLP enteros entre 0 y
+100000000; stock entero entre 0 y 9999. La portada se elige entre imágenes existentes.
+El identificador no cambia al editar y los importes se envían como números JSON.
+
+La eliminación exige confirmar el nombre del juego en pantalla. Las solicitudes
+pendientes bloquean envíos duplicados. Las escrituras fallidas conservan el formulario
+y los registros; solo una respuesta exitosa actualiza el listado y muestra confirmación.
+Hay carga, catálogo vacío, error recuperable y botón para recargar. Los guards mantienen
+el acceso exclusivo del administrador y las acciones vuelven a comprobar el rol.
+Esta comprobación frontend no constituye autorización de un backend de producción.
+
+Para revisar, ejecutar `npm run api` y `npm start` en terminales separadas, entrar con
+la cuenta demo administradora y abrir Administrar. Los cambios se escriben en `data/db.json`.
+**El catálogo del cliente y el carrito todavía usan el inventario temporal anterior**;
+no reflejarán estas modificaciones hasta completar la tarjeta 4. El antiguo editor
+administrativo de stock en memoria fue reemplazado por el mantenedor persistente.
+
+Validación del 8 de diciembre de 2026: 126/126 pruebas Jasmine/Karma exitosas (10 nuevas
+para el mantenedor), incluyendo validaciones, creación, edición, confirmación de
+eliminación, permisos, duplicación de envíos, fallos y conversión numérica desde el DOM.
+Se creó, editó y eliminó un registro temporal desde el navegador y se comprobó su
+persistencia en db.json; al terminar, el archivo conserva los 12 juegos originales.
+Compilación de producción y Compodoc generados correctamente. Continúa la advertencia
+de tamaño del paquete inicial (793,05 kB frente al aviso de 500 kB).

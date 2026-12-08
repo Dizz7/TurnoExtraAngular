@@ -1,53 +1,56 @@
 <section class="account-page">
   <h1>Administrar catálogo</h1>
-  <p>
-    Actualiza el stock disponible. Los cambios de inventario duran hasta recargar la aplicación.
-  </p>
+  <p>Crea, modifica o elimina juegos. Los cambios se guardan en la API.</p>
   <app-panel-estadisticas />
-  @if (error) {
-    <p class="error" role="alert">{{ error }}</p>
-  }
-  @if (mensaje) {
-    <p class="success" role="status">{{ mensaje }}</p>
-  }
-  @for (juego of catalogo.juegos(); track juego.id) {
-    <form
-      class="product-row"
-      [formGroup]="formularios.get(juego.id)!"
-      (ngSubmit)="guardar(juego.id)"
-      novalidate
-    >
-      <img [src]="juego.imagen" alt="" />
-      <div class="product-copy">
-        <h2>{{ juego.nombre }}</h2>
-        <p>Disponible: {{ juego.stock }}</p>
+  @if (error()) { <p class="error" role="alert">{{ error() }}</p> }
+  @if (mensaje()) { <p class="success" role="status">{{ mensaje() }}</p> }
+  <div class="actions">
+    <button class="btn-secondary" (click)="cargar()" [disabled]="cargando() || guardando()">Recargar juegos</button>
+    <button class="btn-secondary" (click)="nuevo()" [disabled]="guardando()">Nuevo juego</button>
+  </div>
+  @if (cargando()) { <p role="status">Cargando juegos…</p> }
+  <form class="account-card" [formGroup]="formulario" (ngSubmit)="guardar()" novalidate>
+    <h2>{{ editando() ? 'Editar juego' : 'Crear juego' }}</h2>
+    <fieldset [disabled]="guardando() || cargando() || !cargado()">
+      @for (campo of campos; track campo.clave) {
+        <label [for]="'juego-' + campo.clave">{{ campo.etiqueta }}</label>
+        <input [id]="'juego-' + campo.clave" [type]="campo.tipo" [formControlName]="campo.clave"
+          [attr.min]="campo.tipo === 'number' ? 0 : null" [attr.step]="campo.tipo === 'number' ? 1 : null"
+          [attr.aria-invalid]="formulario.controls[campo.clave].touched && formulario.controls[campo.clave].invalid"
+          [attr.aria-describedby]="'ayuda-' + campo.clave" />
+        <p class="hint" [id]="'ayuda-' + campo.clave">{{ campo.ayuda }}
+          @if (formulario.controls[campo.clave].touched && formulario.controls[campo.clave].invalid) { <strong class="field-error">Revisa este campo.</strong> }
+        </p>
+      }
+      <label for="juego-categoria">Categoría</label>
+      <select id="juego-categoria" formControlName="categoria">
+        @for (categoria of categorias; track categoria.id) { <option [value]="categoria.id">{{ categoria.nombre }}</option> }
+      </select>
+      <label for="juego-imagen">Portada existente</label>
+      <select id="juego-imagen" formControlName="imagen">
+        @for (imagen of imagenes; track imagen) { <option [value]="imagen">{{ imagen }}</option> }
+      </select>
+      <div class="actions">
+        <button class="btn-primary" type="submit">{{ guardando() ? 'Procesando…' : 'Guardar juego' }}</button>
+        <button class="btn-secondary" type="button" (click)="nuevo()">Cancelar edición</button>
       </div>
-      <div>
-        <label [for]="'stock-' + juego.id">Nuevo stock</label
-        ><input
-          class="stock-input"
-          [id]="'stock-' + juego.id"
-          type="number"
-          formControlName="stock"
-          min="0"
-          max="9999"
-          step="1"
-          required
-          [attr.aria-invalid]="
-            !!errorCampo(formularios.get(juego.id)!.controls.stock, 'Stock', 'stock')
-          "
-          [attr.aria-describedby]="'stock-error-' + juego.id"
-        />
-        @if (
-          errorCampo(formularios.get(juego.id)!.controls.stock, 'Stock', 'stock');
-          as mensajeCampo
-        ) {
-          <p class="field-error" [id]="'stock-error-' + juego.id">{{ mensajeCampo }}</p>
-        }
-      </div>
-      <button class="btn-secondary" [attr.aria-label]="'Guardar stock de ' + juego.nombre">
-        Guardar
-      </button>
-    </form>
+    </fieldset>
+  </form>
+  @if (pendiente(); as juego) {
+    <section class="notice" aria-labelledby="confirmar-titulo">
+      <h2 id="confirmar-titulo">¿Eliminar {{ juego.nombre }}?</h2>
+      <p>El juego se quitará del archivo de datos del servidor.</p>
+      <button class="btn-secondary" (click)="pendiente.set(null)" [disabled]="guardando()">Cancelar eliminación</button>
+      <button class="btn-primary" (click)="eliminar()" [disabled]="guardando()">Confirmar eliminación</button>
+    </section>
+  }
+  @if (cargado() && !juegos().length) { <p>No hay juegos. Puedes crear el primero.</p> }
+  @for (juego of juegos(); track juego.id) {
+    <article class="product-row">
+      <img [src]="juego.imagen" [alt]="'Portada de ' + juego.nombre" />
+      <div class="product-copy"><h2>{{ juego.nombre }}</h2><p>{{ juego.id }} · {{ juego.precio }} CLP · Stock: {{ juego.stock }}</p></div>
+      <button class="btn-secondary" (click)="editar(juego)" [disabled]="guardando()" [attr.aria-label]="'Editar ' + juego.nombre">Editar</button>
+      <button class="btn-secondary" (click)="solicitarEliminar(juego)" [disabled]="guardando()" [attr.aria-label]="'Eliminar ' + juego.nombre">Eliminar</button>
+    </article>
   }
 </section>
