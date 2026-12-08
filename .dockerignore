@@ -1,0 +1,13 @@
+.git
+node_modules
+**/node_modules
+.angular
+dist
+documentation
+coverage
+.vscode
+.idea
+.DS_Store
+**/.DS_Store
+*.log
+data

@@ -15,7 +15,7 @@ El proyecto nació en la Experiencia 1 con HTML5, CSS3, Bootstrap y JavaScript. 
 
 La entrega de Semana 7 incorpora consumo HTTP mediante servicios Angular: estadísticas desde un JSON local, una agenda de eventos desde un JSON remoto en GitHub Pages y conversión informativa de CLP a USD con la API de indicadores.cl. Incluye estados de carga, errores recuperables, validación de respuestas y pruebas HTTP. Se conservan los formularios reactivos, las cuentas y roles, el carrito, el pago simulado y el diseño responsive de las semanas anteriores.
 
-**Estado actual:** Semana 7 completada. Semana 8, tarjetas 1 a 4: API, CRUD administrativo, catálogo, detalle y compra simulada integrados con JSON Server. Docker Compose se realizará en la tarjeta 5. La última suite verificada contiene 133 pruebas aprobadas.
+**Estado actual:** Semana 7 completada. Semana 8, tarjetas 1 a 5: API, CRUD administrativo, catálogo, detalle y compra simulada integrados con JSON Server, con ejecución local mediante Docker Compose. La última suite verificada contiene 133 pruebas aprobadas.
 
 ## Tecnologías y herramientas
 
@@ -699,3 +699,61 @@ simulada desde el navegador con un juego temporal: stock persistido de 3 a 2, co
 visible y carrito vacío. El registro temporal se eliminó y los 12 juegos iniciales
 quedaron intactos. La suite usa respuestas HTTP controladas; la compra anterior se probó
 contra JSON Server real.
+
+
+## Semana 8 — Tarjeta 5: Docker Compose local
+
+Requiere Docker Desktop iniciado y Docker Compose. Desde la raíz del repositorio:
+
+```bash
+docker compose up --build -d --wait
+docker compose ps
+```
+
+Abrir http://localhost:8080. No es necesario ejecutar `npm start` ni `npm run api`.
+La primera construcción descarga las imágenes y dependencias, por lo que requiere Internet.
+`Dockerfile` compila Angular con Node 24 y sirve el resultado con NGINX. El servicio
+`api` instala JSON Server 0.17.4 con su propio lockfile en `docker/api/`.
+NGINX reenvía `/api/` al servicio `api:3000`, eliminando el prefijo, y devuelve
+`index.html` para las rutas del Router: se puede recargar `/juegos/wingspan` directamente.
+La API no publica un puerto separado en el equipo. El sitio se publica solo en localhost.
+Compose espera que la API esté saludable antes de iniciar el sitio.
+
+Comandos útiles:
+
+```bash
+curl http://localhost:8080/api/juegos
+docker compose logs --tail=50
+docker compose down
+docker compose up -d --wait
+```
+
+`./data` se monta como directorio en `/app/data`: las escrituras CRUD modifican
+`data/db.json` del equipo y sobreviven a `down` y la recreación de contenedores.
+No ejecutar simultáneamente `npm run api` sobre ese mismo archivo ni editarlo mientras
+el contenedor está activo. Para reiniciar después de una edición manual, usar
+`docker compose restart api web`. Antes de descartar cambios en Git, revisar el diff
+de `data/db.json`, ya que contiene las operaciones realizadas durante la demostración.
+
+El puerto 8080 también es el predeterminado de Compodoc. Detener uno de los servicios
+o usar otro puerto para Docker (mantener la variable en los comandos posteriores):
+
+```bash
+TURNOEXTRA_PORT=8081 docker compose up -d --wait
+```
+
+En ese caso abrir http://localhost:8081. Las cuentas demo se inicializan por origen
+del navegador: una sesión de `localhost:4200` no se comparte con `localhost:8080`.
+JSON Server es un backend educativo sin autorización propia; los roles se controlan
+en Angular. Las imágenes base usan las etiquetas Node 24 Alpine y NGINX stable Alpine;
+los lockfiles fijan las dependencias npm. GitHub Pages sigue siendo alojamiento estático
+sin ejecutar estos contenedores.
+
+Verificación del 8 de diciembre de 2026: construcción de ambas imágenes y servicios
+saludables; GET, POST, PUT, PATCH y DELETE a través de NGINX; persistencia del registro
+editado al ejecutar `down` y `up`; eliminación temporal con respuesta 404 y catálogo
+original de 12 juegos intacto. Se abrió y recargó `/juegos/wingspan` en el navegador
+con datos de la API, sin errores de consola. La compilación dentro del contenedor
+finalizó correctamente, manteniendo el aviso de tamaño inicial de 797,05 kB frente
+al umbral de advertencia de 500 kB. En esta tarjeta no se modificó el código Angular
+ni se repitió la suite: su último resultado sigue siendo 133/133 en la tarjeta 4.
