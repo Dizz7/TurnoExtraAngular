@@ -1,0 +1,139 @@
+TURNOEXTRAANGULAR — LIBRERÍAS Y HERRAMIENTAS
+Semana 9 — Evaluación Final Transversal
+Daniel Alarcón — DSY2202
+Actualización documental: 10 de diciembre de 2026
+
+Alcance: dependencias directas declaradas en package.json. Las versiones exactas indicadas se obtienen de package-lock.json; no implican una actualización ni reinstalación de paquetes. El lockfile también conserva las dependencias transitivas.
+
+1. LIBRERÍAS DE LA APLICACIÓN
+
+@angular/common
+Versión fijada en lockfile: 22.2.5. Rango declarado: ^22.2.0.
+Directivas comunes, pipes y HttpClient para consultar las fuentes JSON y la API REST.
+
+@angular/compiler
+Versión fijada en lockfile: 22.2.5. Rango declarado: ^22.2.0.
+Compilador de plantillas Angular.
+
+@angular/core
+Versión fijada en lockfile: 22.2.5. Rango declarado: ^22.2.0.
+Componentes, inyección de dependencias, Signals y ciclo de vida.
+
+@angular/forms
+Versión fijada en lockfile: 22.2.5. Rango declarado: ^22.2.0.
+Formularios reactivos, validadores y ngModel independiente en el buscador.
+
+@angular/platform-browser
+Versión fijada en lockfile: 22.2.5. Rango declarado: ^22.2.0.
+Ejecución de la aplicación Angular en el navegador.
+
+@angular/router
+Versión fijada en lockfile: 22.2.5. Rango declarado: ^22.2.0.
+Rutas, navegación y guards para acceso por sesión y rol.
+
+bootstrap
+Versión fijada en lockfile: 5.3.3. Rango declarado: ^5.3.3.
+Cuadrícula responsive de 12 columnas y estilos de interfaz. Se complementa con CSS propio.
+
+rxjs
+Versión fijada en lockfile: 7.8.2. Rango declarado: ~7.8.0.
+Observables y operadores para solicitudes HTTP y flujos asíncronos.
+
+tslib
+Versión fijada en lockfile: 2.9.1. Rango declarado: ^2.3.0.
+Funciones auxiliares que utiliza el código compilado de TypeScript.
+
+2. HERRAMIENTAS DE DESARROLLO, PRUEBAS Y DOCUMENTACIÓN
+
+@angular/build
+Versión fijada en lockfile: 22.2.6. Rango declarado: ^22.2.6.
+Compilación, servidor de desarrollo e integración del ejecutor de pruebas.
+
+@angular/cli
+Versión fijada en lockfile: 22.2.6. Rango declarado: ^22.2.6.
+Comandos ng serve, ng build y ng test.
+
+@angular/compiler-cli
+Versión fijada en lockfile: 22.2.5. Rango declarado: ^22.2.0.
+Compilación Angular integrada con TypeScript.
+
+@compodoc/compodoc
+Versión fijada en lockfile: 2.0.0. Rango declarado: 2.0.0.
+Genera documentación HTML a partir del código y comentarios JSDoc.
+
+@types/jasmine
+Versión fijada en lockfile: 7.0.0. Rango declarado: ^7.0.0.
+Definiciones TypeScript para escribir pruebas con Jasmine.
+
+jasmine-core
+Versión fijada en lockfile: 7.0.2. Rango declarado: ^7.0.2.
+Framework de pruebas unitarias: casos, expectativas y comprobaciones.
+
+jsdom
+Versión fijada en lockfile: 30.1.3. Rango declarado: ^30.0.0.
+Implementación de DOM para herramientas de prueba. No es el navegador utilizado en la suite verificada con Karma.
+
+json-server
+Versión fijada en lockfile: 0.17.4. Rango declarado: 0.17.4.
+API REST educativa sobre data/db.json: GET, POST, PUT, PATCH y DELETE con persistencia.
+
+karma
+Versión fijada en lockfile: 6.4.4. Rango declarado: ^6.4.4.
+Ejecuta la suite de pruebas en un navegador.
+
+karma-chrome-launcher
+Versión fijada en lockfile: 3.2.0. Rango declarado: ^3.2.0.
+Permite lanzar Chrome y ChromeHeadless desde Karma.
+
+karma-coverage
+Versión fijada en lockfile: 2.2.1. Rango declarado: ^2.2.1.
+Integración para generar informes de cobertura cuando se solicita; el número de tests no es un porcentaje de cobertura.
+
+karma-jasmine
+Versión fijada en lockfile: 5.1.0. Rango declarado: ^5.1.0.
+Adaptador que conecta Jasmine con Karma.
+
+karma-jasmine-html-reporter
+Versión fijada en lockfile: 2.3.0. Rango declarado: ^2.3.0.
+Reportero HTML para Jasmine/Karma, disponible como dependencia de desarrollo.
+
+prettier
+Versión fijada en lockfile: 3.9.10. Rango declarado: ^3.8.1.
+Herramienta de formato del código, con configuración en .prettierrc.
+
+typescript
+Versión fijada en lockfile: 6.0.3. Rango declarado: ~6.0.2.
+Lenguaje y compilador usados por el código Angular.
+
+vitest
+Versión fijada en lockfile: 5.1.0. Rango declarado: ^5.0.0.
+Dependencia de desarrollo presente; la suite configurada y presentada usa Jasmine/Karma, no Vitest.
+
+3. CONFIGURACIONES ADICIONALES
+
+Compodoc incorpora un override de i18next a 26.3.4, limitado a esa herramienta. i18next es una dependencia transitiva, no una funcionalidad de traducción de la tienda.
+El contenedor API tiene su propio docker/api/package.json y package-lock.json. Instala JSON Server 0.17.4 como dependencia de ejecución.
+No se requiere instalar JSON Server o Compodoc globalmente.
+
+4. ENTORNO Y SERVICIOS (NO SON LIBRERÍAS NPM)
+
+Node.js 24 y npm: instalación de dependencias, desarrollo y compilación.
+Docker Compose: ejecución conjunta de frontend y API. NGINX: publicación de Angular y proxy /api. La configuración está en compose.yaml, Dockerfile y docker/.
+Google Chrome: navegador para las pruebas Jasmine/Karma.
+Git/GitHub y Trello: control de versiones y organización del trabajo.
+Nunito: fuente web utilizada desde Google Fonts; la compilación puede requerir acceso a Internet.
+Fuentes HTTP: catálogo JSON Server, estadísticas JSON locales, agenda JSON remota y API externa de indicadores.cl. No son paquetes npm.
+
+5. INSTALACIÓN Y COMANDOS
+
+Instalar según lockfile: npm ci
+Desarrollo: npm run api y npm start en terminales distintas.
+Pruebas: npm test -- --watch=false --browsers=ChromeHeadless
+Compilar: npm run build
+Generar documentación: npm run docs:build
+Servir documentación: npm run docs:serve
+Ejecución completa en Docker: docker compose up --build -d --wait
+
+Compodoc y Docker usan 8080 por defecto. Detener uno o iniciar Docker con TURNOEXTRA_PORT=8081. No ejecutar simultáneamente dos procesos JSON Server sobre data/db.json.
+
+Para Semana 9 incluir este TXT y la carpeta documentation/ generada dentro del ZIP, junto con fuentes, JSON, configuración y lockfiles. No incluir node_modules.

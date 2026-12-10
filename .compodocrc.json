@@ -1,7 +1,7 @@
 {
   "tsconfig": "tsconfig.doc.json",
   "output": "documentation",
-  "name": "TurnoExtra Angular — Documentación técnica",
+  "name": "TurnoExtra Angular — Semana 9 · Evaluación Final Transversal",
   "language": "es-ES",
   "theme": "gitbook"
 }

@@ -3,8 +3,8 @@
 Proyecto académico desarrollado para la asignatura **Desarrollo Full Stack II (DSY2202)** de Duoc UC.
 
 **Estudiante:** Daniel Alarcón\
-**Experiencia:** 3 — Consumo de JSON y APIs\
-**Semana:** 8\
+**Evaluación:** Final Transversal — integración de las tres experiencias\
+**Semana:** 9\
 **Framework:** Angular 22
 
 ## Descripción
@@ -15,9 +15,11 @@ El proyecto nació en la Experiencia 1 con HTML5, CSS3, Bootstrap y JavaScript. 
 
 La entrega de Semana 7 incorpora consumo HTTP mediante servicios Angular: estadísticas desde un JSON local, una agenda de eventos desde un JSON remoto en GitHub Pages y conversión informativa de CLP a USD con la API de indicadores.cl. Incluye estados de carga, errores recuperables, validación de respuestas y pruebas HTTP. Se conservan los formularios reactivos, las cuentas y roles, el carrito, el pago simulado y el diseño responsive de las semanas anteriores.
 
-**Estado actual:** Semana 8, implementación y revisión funcional completadas (tarjetas 1 a 6): API, CRUD administrativo, catálogo, detalle y compra simulada integrados con JSON Server, con ejecución local mediante Docker Compose. La última suite verificada contiene 137 pruebas aprobadas.
+**Estado actual:** Semana 9 — preparación de la Evaluación Final Transversal sobre TurnoExtra completo. Se conserva la aplicación de Semana 8 con CRUD, compra simulada, restauración y Docker Compose. El último resultado funcional registrado es de 137 pruebas aprobadas el 8 de diciembre de 2026; esta actualización documental no representa una nueva ejecución de pruebas.
 
-La Semana 8 incorpora un backend educativo JSON Server 0.17.4, operaciones CRUD persistentes y ejecución local con Docker Compose. Consulta [la guía de entrega](ENTREGA_SEMANA_8.md) para iniciar el proyecto y preparar los enlaces del AVA.
+La Semana 8 incorpora un backend educativo JSON Server 0.17.4, operaciones CRUD persistentes y ejecución local con Docker Compose. Consulta [la guía de entrega de Semana 9](ENTREGA_SEMANA_9.md) para iniciar el proyecto y preparar los enlaces del AVA.
+
+La entrega final incluye [LIBRERIAS.txt](LIBRERIAS.txt), con versiones y funciones de las dependencias, y la carpeta `documentation/` generada por Compodoc. Esta carpeta se incluye en el ZIP aunque continúe excluida de Git. Los apartados de semanas anteriores se mantienen como antecedentes.
 
 ## Tecnologías y herramientas
 
@@ -418,7 +420,7 @@ Las tareas del proyecto se organizan mediante Trello y el control de versiones s
 
 **Daniel Alarcón**\
 Duoc UC — Desarrollo Full Stack II (DSY2202)\
-Experiencia 3 — Semana 8\
+Evaluación Final Transversal — Semana 9\
 2026
 
 ## Semana 7 — Consumo de JSON y APIs
@@ -808,3 +810,16 @@ para continuar. No se presenta esa comprobación interrumpida como evidencia com
 La preparación de la tarjeta 7 incluye esta actualización, generación de Compodoc y
 un ZIP de fuentes con datos, configuraciones Docker y lockfiles. Consultar
 [ENTREGA_SEMANA_8.md](ENTREGA_SEMANA_8.md) para la ejecución y los pendientes de entrega.
+
+
+## Semana 9 — Documentación de la Evaluación Final Transversal
+
+Actualización del 10 de diciembre de 2026: inventario de todas las dependencias directas
+en `LIBRERIAS.txt`, guía `ENTREGA_SEMANA_9.md` y generación actualizada de Compodoc.
+Se mantiene la ejecución local con Docker de acuerdo con las aclaraciones docentes.
+
+La entrega final debe incluir documentación HTML generada, además de su configuración,
+el TXT de librerías, los archivos JSON y el código fuente. No reutilizar sin cambios
+el ZIP de Semana 8, que excluía `documentation/`. Generar el ZIP final después de la
+última revisión de código y datos. El video final debe recorrer la aplicación completa
+y explicar el desarrollo y la ejecución de pruebas, además del consumo JSON.
